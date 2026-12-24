@@ -630,26 +630,12 @@ function renderVideos(){
 /* ---------- 小游戏：食材冲锋（简化可玩版） ---------- */
 var G={playing:false,ing:"鲫鱼",diff:"最高",x:360,hp:100,time:0,dur:25,knives:[],parts:[],spawn:0,keys:{},over:false};
 function renderGame(){
-  openPanelHTML('<h2>灶房小游戏 · 食材冲锋</h2>'
-   +'<p class="lede">你扮一样食材，在案板上左右躲开厨师的刀。红色预警线出现后刀才落下——<b>没有回血</b>，剩余百分比就是你的成绩。两档难度：最高 / 绝境。撑满 25 秒或被切完，结算回场景。</p>'
-   +'<div id="gameWrap"><div class="gctl"><span>选食材：</span>'
-   +["鲫鱼","藕","冬葵"].map(function(n){return '<button class="chip'+(G.ing===n?" on":"")+'" data-ging="'+n+'">'+n+'</button>';}).join("")
-   +'<span>难度：</span>'
-   +["最高","绝境"].map(function(n){return '<button class="chip'+(G.diff===n?" on":"")+'" data-gdiff="'+n+'">'+n+'</button>';}).join("")
-   +'<button class="btn gold" id="gameStart">开始冲锋</button></div>'
-   +'<div id="hpBar"><div id="hpFill"></div></div>'
-   +'<div id="gameInfo" style="font-size:14px;margin-bottom:6px">剩余 100% · 用 ← → / A D 或拖动移动</div>'
-   +'<canvas id="gameCanvas" width="720" height="440"></canvas>'
-   +'<div class="gctl"><button class="btn" id="gLeft">◀ 左躲</button><button class="btn" id="gRight">右躲 ▶</button>'
-   +'<button class="btn ghost" onclick="closePanel()">回场景</button></div></div>');
-  document.querySelectorAll("[data-ging]").forEach(function(b){b.addEventListener("click",function(){G.ing=b.getAttribute("data-ging");renderGame();});});
-  document.querySelectorAll("[data-gdiff]").forEach(function(b){b.addEventListener("click",function(){G.diff=b.getAttribute("data-gdiff");renderGame();});});
-  document.getElementById("gameStart").addEventListener("click",startGame);
-  holdGame("gLeft","arrowleft");holdGame("gRight","arrowright");
-  var cv=document.getElementById("gameCanvas");
-  cv.addEventListener("pointermove",function(ev){if(!G.playing)return;
-    var r=cv.getBoundingClientRect();G.x=(ev.clientX-r.left)/r.width*720;});
-  drawGame();
+  completeTask("game");
+  openPanelHTML('<h2>灶房小游戏 · 君幸食食材冲锋</h2>'
+   +'<p class="lede">3D剑气飞溅版：你扮一样食材往前冲，躲开狸猫厨师的刀。<b>没有回血</b>，剩余百分比就是成绩。最高 / 绝境两档。</p>'
+   +'<iframe src="game.html" title="君幸食 · 食材冲锋" style="width:100%;height:min(72vh,640px);border:3px solid var(--navy);border-radius:14px;background:#160b0d" allowfullscreen></iframe>'
+   +'<div class="gctl"><a class="btn gold" href="game.html" target="_blank" rel="noopener">全屏打开游戏</a>'
+   +'<button class="btn ghost" onclick="closePanel()">回场景</button></div>');
 }
 function holdGame(id,key){var el=document.getElementById(id);if(!el)return;
   el.addEventListener("pointerdown",function(ev){ev.preventDefault();G.keys[key]=true;});
