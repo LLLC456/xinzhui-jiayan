@@ -1010,8 +1010,8 @@ function onStepDone(){
   }else if(S.pending){arrive();return;}
   if(!S.encOn||S.panel||S.dlg)return;
   var zi=zoneAt(S.x,S.y),zn=zi>=0?ZONES[zi].name:"";
-  S.encMeter+=(zn==="灶房"||zn==="宴席厅")?1.5:1;
-  if(S.encMeter>=S.nextEnc){S.encMeter=0;S.nextEnc=25+Math.floor(Math.random()*21);triggerEncounter();}
+  /* 概率遭遇：每格独立掷概率，看运气（区域基础概率×活跃期浮动，见 __ENC2） */
+  if(window.__encRoll)window.__encRoll(zn);
 }
 function gridStep(dt){
   if(S.stepping){
@@ -1647,6 +1647,551 @@ renderGame=function(mode){
 };
 window.__BT={get B(){return B;},startBattle:startBattle,btClose:btClose,btEnd:btEnd,btDoAct:btDoAct,btMoveSoul:btMoveSoul,btPadShow:btPadShow,
  btFightHit:btFightHit,btEnemyTurn:btEnemyTurn,btDeath:btDeath,encProvoke:encProvoke,renderGame:renderGame};
+
+
+/* ===== 主线/支线/多结局 + 概率遭遇 + 自动BGM（原创文案，只借分支叙事形式） ===== */
+(function(){
+"use strict";
+/* ---------- 存档与状态 ---------- */
+var DEF={act:0,metButler:false,prep:0,vesselSeen:{},readJian:false,gameDone:false,gameModes:{},
+ mercy:0,force:0,mock:0,grab:0,eggs:{},titles:{},sideDone:{},ended:false,ending:null,
+ endingsSeen:{},cycle:1,pendingEnding:false,finalToast:false,respawn:null};
+var ST=JSON.parse(JSON.stringify(DEF));
+/* 存档系统：版本+迁移+双备份+损坏回退+内存降级 */
+var SAVE_KEY="xinzhui-save",BAK_KEY="xinzhui-save-bak",SAVE_V=2;
+var memStore={},storageOK=true,saveNotice="";
+try{localStorage.setItem("__xz_test","1");localStorage.removeItem("__xz_test");}
+catch(e){storageOK=false;}
+function storeGet(k){if(storageOK){try{return localStorage.getItem(k);}catch(e){storageOK=false;}}
+ return memStore[k]!==undefined?memStore[k]:null;}
+function storeSet(k,v){if(storageOK){try{localStorage.setItem(k,v);return true;}
+ catch(e){storageOK=false;}}memStore[k]=v;return false;}
+function storeDel(k){if(storageOK){try{localStorage.removeItem(k);}catch(e){}}delete memStore[k];}
+function parseSave(raw){if(!raw)return null;var o=JSON.parse(raw);
+ if(!o||typeof o!=="object")throw new Error("bad save");return o;}
+function migrateSave(o){ /* 旧版无版本号：补默认字段 */
+ var out={v:SAVE_V,ts:o.ts||null,tasks:o.tasks||{vessel:false,food:false,game:false,history:false},
+  collected:o.collected||{},videosSeen:o.videosSeen||{},x:o.x||450,y:o.y||990,
+  story:JSON.parse(JSON.stringify(DEF)),eggs:o.eggs||{},settings:o.settings||{}};
+ if(o.story)for(var k in DEF)if(o.story[k]!==undefined)out.story[k]=o.story[k];
+ if(o.eggs)out.story.eggs=o.eggs;
+ return out;}
+var loadedSave=null,hadSave=false;
+(function(){var mainRaw=storeGet(SAVE_KEY),bakRaw=storeGet(BAK_KEY);
+ try{loadedSave=parseSave(mainRaw);}catch(e){loadedSave=null;
+  try{loadedSave=parseSave(bakRaw);if(loadedSave)saveNotice="主存档损坏，已用备份恢复。";}
+  catch(e2){loadedSave=null;saveNotice="存档损坏，已重新开始。";}}
+ if(!loadedSave&&bakRaw&&!mainRaw){try{loadedSave=parseSave(bakRaw);}catch(e){}}
+ if(loadedSave){hadSave=true;loadedSave=migrateSave(loadedSave);ST=loadedSave.story;
+  S.tasks=loadedSave.tasks;S.collected=loadedSave.collected;S.videosSeen=loadedSave.videosSeen;
+  S.x=loadedSave.x;S.y=loadedSave.y;
+  if(loadedSave.settings&&loadedSave.settings.encOn!==undefined)S.encOn=loadedSave.settings.encOn;}
+ if(!storageOK)saveNotice=(saveNotice?saveNotice+" ":"")+"浏览器不允许本地存档（隐私模式/内嵌页），进度只保存在本次打开期间，建议导出存档码备份。";
+})();
+S.story=ST;
+var SETTINGS=(loadedSave&&loadedSave.settings)||{};
+var saveInd=null,lastSaveShow=0;
+function showSaved(){var now=Date.now();if(now-lastSaveShow<2500)return;lastSaveShow=now;
+ if(!saveInd){saveInd=document.createElement("div");saveInd.id="saveInd";
+  saveInd.style.cssText="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:75;background:#000;color:#bfe3c8;border:2px solid #2e7d74;padding:5px 12px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none";
+  document.body.appendChild(saveInd);}
+ saveInd.textContent=storageOK?"✓ 已存档":"✓ 已存档（仅本次）";saveInd.style.opacity="1";
+ clearTimeout(saveInd._t);saveInd._t=setTimeout(function(){saveInd.style.opacity="0";},1600);}
+function saveData(){return {v:SAVE_V,ts:Date.now(),tasks:S.tasks,collected:S.collected,
+ videosSeen:S.videosSeen,x:Math.round(S.x),y:Math.round(S.y),story:ST,eggs:ST.eggs,
+ settings:{encOn:S.encOn,musicOn:(typeof bgm!=="undefined"?bgm.on:true)}};}
+function saveAll(silent){var raw;try{raw=JSON.stringify(saveData());}catch(e){return false;}
+ storeSet(SAVE_KEY,raw);storeSet(BAK_KEY,raw);hadSave=true;
+ if(!silent)showSaved();return true;}
+/* 定时+切后台+关页面前自动存档 */
+setInterval(function(){if(!S.dlg||ST.act>0)saveAll(true);},15000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveAll(true);});
+window.addEventListener("pagehide",function(){saveAll(true);});
+window.addEventListener("beforeunload",function(){saveAll(true);});
+var lamp=document.getElementById("saveLight");
+if(lamp)lamp.addEventListener("click",function(){saveAll();});
+
+/* ---------- 样式与HUD ---------- */
+var css=document.createElement("style");css.textContent=
+ "#questBar{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(52px + env(safe-area-inset-top,0px));z-index:41;background:rgba(0,0,0,.82);color:#fff;border:3px solid #fff;padding:7px 12px;font-size:13px;line-height:1.55;cursor:pointer;max-width:min(340px,72vw);font-family:inherit;text-align:left}"
+ +"#questBar b{color:#ffd94d}#questBar .mood{color:#bfe3c8;font-size:12px}"
+ +"@media(max-width:640px){#questBar{top:calc(86px + env(safe-area-inset-top,0px));font-size:12px;padding:5px 9px}}"
+ +"#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:70;background:#000;color:#ffd94d;border:3px solid #ffd94d;padding:12px 22px;font-size:16px;display:none;text-align:center;max-width:92vw}"
+ +"#ending{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}"
+ +"#ending.show{display:flex}#ending .card{width:min(680px,94vw);border:4px solid #fff;padding:26px 28px;text-align:center;background:#0a0a12}"
+ +"#ending h2{color:#ffd94d;letter-spacing:4px;margin:6px 0}#ending .seal{display:inline-grid;place-items:center;width:104px;height:104px;border-radius:50%;background:#c0453a;color:#fff;font-size:26px;letter-spacing:4px;writing-mode:vertical-rl;margin:10px}"
+ +"#ending .stats{line-height:1.9;font-size:15px}#ending button{background:#000;color:#fff;border:3px solid #f7941d;padding:12px 22px;min-height:50px;font-size:16px;font-family:inherit;cursor:pointer;margin:6px}"
+ +"#ending button:hover{color:#ffd94d;border-color:#ffd94d}.qrow{line-height:1.8;font-size:14.5px}.qrow .done{color:#2e7d74;font-weight:700}.qrow .cur{color:#c0453a;font-weight:700}";
+document.head.appendChild(css);
+var qbar=document.createElement("button");qbar.id="questBar";qbar.setAttribute("aria-label","主线与支线");
+document.body.appendChild(qbar);
+var toastEl=document.createElement("div");toastEl.id="toast";document.body.appendChild(toastEl);
+var toastTimer=null;
+function toast(t){toastEl.textContent=t;toastEl.style.display="block";
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.style.display="none";},3400);}
+
+/* ---------- 主线定义 ---------- */
+var ACTS=[
+ {name:"第一幕 · 初入庭院",goal:"去庭院找狸猫管家说话，接下家宴的差事"},
+ {name:"第二幕 · 灶房备膳",goal:"安抚/收集食材 3 样（夸奖或饶恕），或完成一局灶房小游戏"},
+ {name:"第三幕 · 漆器识器",goal:"去漆器陈列查看 3 件器具（鼎、盘、耳杯……）"},
+ {name:"第四幕 · 遣册读册",goal:"去遣册书房读遣册历史（点遣册竹简看资料）"},
+ {name:"第五幕 · 君幸食之宴",goal:"去书房见辛追夫人像，敬酒开宴（或质疑夫人）"},
+ {name:"家宴已散",goal:"自由漫游，或在夫人像处再次开宴 / 开启新周目"}];
+function collectedN(){return Object.keys(S.collected).length;}
+function vesselN(){return Object.keys(ST.vesselSeen).length;}
+function actDone(a){
+ if(a===0)return !!ST.metButler;
+ if(a===1)return ST.prep>=3||ST.gameDone||(S.tasks.game&&collectedN()>=2);
+ if(a===2)return vesselN()>=3;
+ if(a===3)return !!ST.readJian;
+ return false;}
+function missingList(){var m=[];
+ if(!ST.metButler)m.push("还没跟狸猫管家打招呼");
+ if(!actDone(1))m.push("灶房备膳未完（已安抚/收集 "+Math.min(ST.prep,3)+"/3，或完成一局灶房小游戏）");
+ if(!actDone(2))m.push("漆器还没看够（已看 "+vesselN()+"/3 件）");
+ if(!actDone(3))m.push("还没读遣册");
+ return m;}
+
+/* ---------- 支线与称号 ---------- */
+function tastesGot(){var t={};Object.keys(S.collected).forEach(function(i){if(ING[i])t[ING[i][3]]=1;});return Object.keys(t).length;}
+var SIDES=[
+ {id:"eggs",name:"宅院寻宝",goal:"找到 4 个隐藏小物件",title:"细心寻味人",
+  prog:function(){return Object.keys(ST.eggs).length+"/4";},
+  done:function(){return Object.keys(ST.eggs).length>=4;}},
+ {id:"taste",name:"五味调和",goal:"收集齐甘、辛、酸、苦、咸五味食材",title:"五味调和手",
+  prog:function(){return tastesGot()+"/5 味";},done:function(){return tastesGot()>=5;}},
+ {id:"atlas",name:"遣册图鉴",goal:"收集 20 项食材入图鉴",title:"遣册通读人",
+  prog:function(){return collectedN()+"/20";},done:function(){return collectedN()>=20;}},
+ {id:"videos",name:"影像帷幕",goal:"观看 5 条影像资料",title:"帷幕观影人",
+  prog:function(){return Object.keys(S.videosSeen).length+"/5";},
+  done:function(){return Object.keys(S.videosSeen).length>=5;}},
+ {id:"game",name:"灶房双绝",goal:"两种灶房小游戏都玩过，并完成一局原版躲刀",title:"灶房好手",
+  prog:function(){return (ST.gameModes["3d"]?"3D✓ ":"3D· ")+(ST.gameModes.orig?"原版✓":"原版·")+(ST.gameDone?" · 已通关":"");},
+  done:function(){return ST.gameModes["3d"]&&ST.gameModes.orig&&ST.gameDone;}}];
+function sideDoneN(){return SIDES.filter(function(s){return ST.sideDone[s.id];}).length;}
+function checkSides(){SIDES.forEach(function(s){
+ if(!ST.sideDone[s.id]&&s.done()){ST.sideDone[s.id]=true;ST.titles[s.title]=true;
+  toast("支线完成「"+s.name+"」· 获得称号【"+s.title+"】");blip(1046,.2);saveAll();}});}
+
+/* ---------- HUD与任务面板 ---------- */
+var moodTxt="🌾 烟火寻常";
+function questHUD(){var a=ACTS[Math.min(ST.act,5)];
+ qbar.innerHTML="<b>"+a.name+"</b>（第"+ST.cycle+"周目）<br>"+a.goal
+  +"<br><span class=\"mood\">"+moodTxt+" · ♥仁慈 "+ST.mercy+" · ⚔强硬 "+ST.force+" · 支线 "+sideDoneN()+"/"+SIDES.length+"（点开看任务）</span>";}
+qbar.addEventListener("click",function(ev){ev.stopPropagation();openQuest();});
+function openQuest(){if(S.dlg||B)return;S.panel="quest";
+ var rows=ACTS.slice(0,5).map(function(a,i){
+  var cls=i<ST.act?"done":(i===ST.act?"cur":"");
+  var mark=i<ST.act?"✓":(i===ST.act?"▶":"·");
+  return "<div class=\"qrow\"><span class=\""+cls+"\">"+mark+" "+a.name+"</span> — "+a.goal+"</div>";}).join("");
+ var srows=SIDES.map(function(s){
+  return "<div class=\"qrow\"><span class=\""+(ST.sideDone[s.id]?"done":"")+"\">"
+   +(ST.sideDone[s.id]?"✓":"·")+" 支线「"+s.name+"」</span> "+s.goal+"（"+s.prog()+"）→ 称号【"+s.title+"】</div>";}).join("");
+ var titles=Object.keys(ST.titles);
+ openPanelHTML("<h2>君幸食之宴 · 任务笺</h2>"
+  +"<p class=\"lede\">主线五幕走完即可开宴；你的选择会被记住——夸奖与饶恕积仁慈，抢夺与打赢积强硬，结局因此不同。</p>"
+  +rows+"<h3 class=\"sec\">支线</h3>"+srows
+  +"<h3 class=\"sec\">抉择记录</h3><div class=\"qrow\">♥ 仁慈 "+ST.mercy+" · ⚔ 强硬 "+ST.force
+  +" · 嘲笑 "+ST.mock+" 次 · 抢夺 "+ST.grab+" 次<br>称号："+(titles.length?titles.join("、"):"暂无")
+  +"<br>已达成结局："+(Object.keys(ST.endingsSeen).length?Object.keys(ST.endingsSeen).join("、"):"暂无")
+  +"</div><h3 class=\"sec\">存档</h3><div class=\"qrow\">🏮 存档点：五区各有一盏「君幸食灯」（庭院/灶房/宴席厅/漆器陈列/遣册书房），走近点灯即可存档回满。"
+  +"<br>进度会自动存档；换设备可用存档码恢复。</div>"
+  +"<textarea id=\"saveCode\" rows=\"3\" style=\"width:100%;font-size:12px\" placeholder=\"存档码会显示在这里；导入时把存档码粘贴到这里\"></textarea>"
+  +"<div class=\"gctl\"><button class=\"btn\" id=\"expCode\">导出存档码</button>"
+  +"<button class=\"btn\" id=\"impCode\">导入存档码</button>"
+  +"<button class=\"btn gold\" onclick=\"closePanel()\">继续逛宅院</button></div>");
+ var _ec=document.getElementById("expCode"),_ic=document.getElementById("impCode"),_ta=document.getElementById("saveCode");
+ if(_ec)_ec.onclick=function(){_ta.value=exportCode();_ta.select();
+  try{navigator.clipboard&&navigator.clipboard.writeText(_ta.value);}catch(e){}
+  toast("存档码已生成（已尝试复制），请妥善保存");};
+ if(_ic)_ic.onclick=function(){if(importCode(_ta.value)){closePanel();toast("存档导入成功，欢迎回来");}};}
+function checkQuest(){var advanced=false;
+ while(ST.act<4&&actDone(ST.act)){ST.act++;advanced=true;}
+ if(advanced){toast("主线推进 · "+ACTS[ST.act].name);blip(784,.18);saveAll();}
+ checkSides();questHUD();}
+function attitude(){var d=ST.mercy-ST.force;return d>=3?"warm":(d<=-3?"wary":"neutral");}
+
+/* ---------- NPC阶段/态度台词 ---------- */
+var STAGE={
+ butler:["先沃盥洗手，再来跟我说话——今晚这席家宴，就交给你张罗了。北边灶房，先去备膳。",
+  "备膳备得怎么样了？食材要哄，哄好了才肯上桌。灶房厨师在等你。",
+  "膳备好了？去漆器陈列认认器具，鼎、盘、耳杯，件件有讲究。",
+  "器具认完了，去遣册书房读读遣册。722 支竹简，读懂了才算懂这席宴。",
+  "都齐了。去书房见夫人像，敬一杯酒，这席「君幸食」就开宴了。",
+  "宴散了，人情还在。想再开一席，去见夫人；想重头来过，也在她那儿。"],
+ chef:["管家让你来的吧？先备膳：走动时会有食材来搭话，夸它、哄它，别张口就说难吃。",
+  "备膳就是哄食材。夸奖、饶恕都算；实在不行，陪我玩一局躲刀也算练手。",
+  "膳齐了。去陈列区认器具吧，我这灶台先温着火。",
+  "读遣册去吧，菜名都在竹简上，我照着做了一辈子。",
+  "开宴了！串烤鲫鱼、藕片汤都上桌了，你去给夫人敬酒。",
+  "灶火没熄，随时回来加菜。"],
+ maid:["客人先沃盥。管家在庭院等你，今晚的家宴由你张罗。",
+  "灶房正备膳呢。食材们脾气各异，好好说话，它们就肯上桌。",
+  "漆器陈列在北边，君幸食盘、君幸酒耳杯，慢慢看。",
+  "书房遣册记着近百款菜，夫人的像也在那儿。",
+  "席面摆好了，就等你去夫人像前敬酒开宴。",
+  "君幸食，君幸酒。愿君常来。"]};
+var ATT={
+ warm:{butler:"食材们都夸你会说话。仁慈的人，宴席都愿意为他热着。",
+  chef:"你哄食材有一手，灶房的火都烧得顺了。",
+  maid:"大家都喜欢你。夫人也说，知礼的客人最难得。"},
+ wary:{butler:"听说你下手挺硬……宴席是请客，不是打仗，收着点。",
+  chef:"你把食材都打服了？行是行，就是香气里带点火气。",
+  maid:"客人们有点怕你。夫人说，强硬的人，酒要慢慢敬。"},
+ neutral:{butler:"好好说话，慢慢逛，这宅院不赶人。",
+  chef:"炙、羹、濯、脍，火候到了都好吃。",
+  maid:"一人一案，君幸食君幸酒，礼数里都是心意。"}};
+var _npcDialog=npcDialog;
+npcDialog=function(id){
+ if(id==="butler"&&!ST.metButler){ST.metButler=true;}
+ var lines=[];
+ if(STAGE[id])lines.push([id==="butler"?"狸猫管家":id==="chef"?"灶房厨师":"侍女",STAGE[id][Math.min(ST.act,5)]]);
+ if(ATT[attitude()][id])lines.push([id==="butler"?"狸猫管家":id==="chef"?"灶房厨师":"侍女",ATT[attitude()][id]]);
+ var bak=DIALOGS[id];DIALOGS[id]=lines.concat(bak);
+ try{_npcDialog(id);}finally{DIALOGS[id]=bak;}
+ checkQuest();saveAll();};
+
+/* ---------- 物件/夫人像 ---------- */
+var _openEnc=openEnc;
+openEnc=function(id){
+ if(id==="portrait"){var at=attitude();
+  ENC.portrait.open=ST.act>=4?"席面已备齐，夫人端坐主位，等你敬酒开宴。"
+   :ST.act>=5?"宴席散了，夫人像前烛火未熄。"
+   :"夫人端坐，像在等客人入席。（开宴还差："+missingList().join("；")+"）";
+  ENC.portrait.bubble=at==="warm"?"会说话的客人，坐近些。":at==="wary"?"听说你下手挺硬。坐下，慢慢说。":"来了就坐，菜还热着。";}
+ _openEnc(id);};
+var _renderEncCmds=renderEncCmds;
+renderEncCmds=function(){_renderEncCmds();
+ /* 抉择记录：给指令按钮挂钩子 */
+ var c=document.getElementById("encCmds");
+ Array.prototype.forEach.call(c.querySelectorAll("button"),function(b){
+  var t=b.textContent.replace("♥","");
+  if(b._storyHook)return;b._storyHook=true;
+  b.addEventListener("click",function(){
+   if(t==="夸奖"&&encCur&&!encCur._praised){encCur._praised=true;ST.mercy++;ST.prep++;checkQuest();saveAll();}
+   else if(t==="说它难吃"||t==="质疑夫人手艺"){ST.mock++;saveAll();}
+   else if(t==="继续嘲笑"||t==="再质疑夫人"){ST.mock++;saveAll();questHUD();}
+   else if(t==="抢夺"){ST.force++;ST.grab++;saveAll();questHUD();}
+   else if(t==="道歉"){ST.mercy++;saveAll();questHUD();}
+  });});
+ /* 夫人像：开宴入口 */
+ if(encCur&&encCur.name==="辛追夫人"){
+  function addBtn(label,fn){var b=document.createElement("button");
+   b.innerHTML='<span class="heart">♥</span>'+label;
+   b.onclick=function(){blip(660,.07);fn();};c.appendChild(b);}
+  if(ST.act<4)addBtn("查看开宴准备",function(){
+   encSay("开宴还差："+missingList().join("；")+"。都齐了，再来敬酒。","不急，慢慢备。");});
+  else addBtn(ST.act>=5?"再次敬酒开宴":"敬酒开宴",function(){
+   ST.mercy++;closeEnc();showEnding(calcEnding());});
+  if(ST.act>=5)addBtn("开启新周目",function(){closeEnc();newCycle();});
+ }};
+
+/* ---------- 面板/小游戏钩子 ---------- */
+var _openPanel=openPanel;
+openPanel=function(kind){_openPanel(kind);
+ if(kind==="history"){ST.readJian=true;}
+ if(kind==="game"){/* 模式在 renderGame 里记 */}
+ checkQuest();saveAll();};
+var _renderVessel=renderVessel;
+renderVessel=function(sel){_renderVessel(sel);
+ if(VESSELS[sel])ST.vesselSeen[VESSELS[sel].id]=true;checkQuest();saveAll();};
+var _renderGame=renderGame;
+renderGame=function(mode){ST.gameModes[mode==="orig"?"orig":"3d"]=true;
+ _renderGame(mode);setTrack("game");checkSides();questHUD();saveAll();};
+var _finishGame=finishGame;
+finishGame=function(){_finishGame();ST.gameDone=true;checkQuest();saveAll();};
+var _updateCollect=updateCollect;
+updateCollect=function(){_updateCollect();checkQuest();};
+var _closePanel=closePanel;
+closePanel=function(){_closePanel();if(!B)setTrack("explore");questHUD();};
+var _closeEnc=closeEnc;
+closeEnc=function(){var was=document.getElementById("enc").classList.contains("show");
+ _closeEnc();if(was)encCooldown();};
+
+/* ---------- 战斗钩子 ---------- */
+var _startBattle=startBattle;
+startBattle=function(enemy){_startBattle(enemy);
+ setTrack(enemy&&enemy.special?"boss":"battle");};
+var _btEnd=btEnd;
+btEnd=function(kind,dmg){var wasOver=B&&B.over,e=B&&B.e;_btEnd(kind,dmg);
+ if(wasOver||!e)return;
+ if(kind==="spare"){ST.mercy+=2;if(!e.special)ST.prep++;}
+ else if(kind==="win"){ST.force+=2;}
+ if(e.special&&ST.act>=4&&(kind==="win"||kind==="spare"))ST.pendingEnding=true;
+ checkQuest();saveAll();};
+var _btClose=btClose;
+btClose=function(){_btClose();encCooldown();setTrack("explore");
+ if(ST.pendingEnding){ST.pendingEnding=false;showEnding(calcEnding());}
+ questHUD();};
+
+/* ---------- 结局 ---------- */
+function calcEnding(){
+ if(ST.force>=ST.mercy+3||(ST.force>ST.mercy&&ST.mock>=3))return "hard";
+ if(ST.mercy>ST.force&&sideDoneN()>=2)return "true";
+ return "normal";}
+var ENDINGS={
+ "true":{name:"君幸食 · 圆满宴",seal:"君幸食",
+  text:"你敬上耳杯，夫人含笑饮尽。食材们自愿上桌，串烤鲫鱼滋滋作响，藕片汤清亮见底。狸猫管家蹲在漆盘边打盹，厨师添了最后一把火，侍女轻声祝颂——君幸食，君幸酒。两千年前的祝愿，在这一席上圆满了。"},
+ normal:{name:"一席家宴",seal:"家宴",
+  text:"你敬上耳杯，夫人微微颔首。席面齐整，炙羹濯脍各就其位。管家说，这就是家宴的样子：不求排场，只求人齐、菜热、心安。君幸食——愿君享用。"},
+ hard:{name:"灶火未熄",seal:"灶火",
+  text:"你敬上耳杯，夫人看了你一眼：「刀工不错，脾气也硬。宴席请的是客，不是对手。」灶火还旺着，菜也上齐了，只是食材们躲在盘边，不敢出声。这一席吃完了，火还没熄——下次，试着好好说话。"}};
+function showEnding(kind){var e=ENDINGS[kind];ST.ended=true;ST.ending=kind;
+ ST.act=5;ST.endingsSeen[e.name]=true;saveAll();questHUD();setTrack("ending");
+ var titles=Object.keys(ST.titles);
+ var el=document.getElementById("ending");
+ if(!el){el=document.createElement("div");el.id="ending";document.body.appendChild(el);}
+ el.innerHTML="<div class=\"card\"><div>— 结局 —</div><h2>"+e.name+"</h2>"
+  +"<div class=\"seal\">"+e.seal+"</div><p style=\"line-height:1.9\">"+e.text+"</p>"
+  +"<div class=\"stats\">食材收集 "+collectedN()+"/65（"+Math.round(collectedN()/65*100)+"%）· 影像 "
+  +Object.keys(S.videosSeen).length+"/10 · 隐藏小物件 "+Object.keys(ST.eggs).length+"/4<br>"
+  +"♥ 仁慈 "+ST.mercy+" · ⚔ 强硬 "+ST.force+" · 嘲笑 "+ST.mock+" 次 · 抢夺 "+ST.grab+" 次<br>"
+  +"支线完成 "+sideDoneN()+"/"+SIDES.length+" · 称号："+(titles.length?titles.join("、"):"暂无")
+  +"<br>纪念笺：君幸食，君幸酒——强幸酒食、数进酒食，愿君安康。</div>"
+  +"<button id=\"endExplore\">继续探索</button><button id=\"endCycle\">开启新周目</button></div>";
+ el.classList.add("show");S.panel="ending";S.keys={};
+ document.getElementById("endExplore").onclick=function(){closeEnding();};
+ document.getElementById("endCycle").onclick=function(){closeEnding();newCycle();};
+ blip(784,.3);}
+function closeEnding(){var el=document.getElementById("ending");
+ if(el)el.classList.remove("show");if(S.panel==="ending")S.panel=null;S.keys={};setTrack("explore");}
+function newCycle(){var keep={titles:ST.titles,endingsSeen:ST.endingsSeen,cycle:ST.cycle+1};
+ ST=JSON.parse(JSON.stringify(DEF));ST.titles=keep.titles;ST.endingsSeen=keep.endingsSeen;ST.cycle=keep.cycle;
+ S.story=ST;S.tasks={vessel:false,food:false,game:false,history:false};S.certShown=false;
+ ["vessel","food","game","history"].forEach(function(k){var t=document.getElementById("t-"+k);
+  if(t){t.classList.remove("done");t.textContent=t.textContent.replace(/^✓ /,"");}});
+ /* 隐藏小物件重新可找（图鉴与称号保留） */
+ document.querySelectorAll(".egg.found").forEach(function(b){b.classList.remove("found");});
+ eggsFound=0;S.x=450;S.y=990;S.path=[];S.pending=null;
+ saveAll();questHUD();toast("新周目开启 · 第"+ST.cycle+"周目（图鉴与称号保留）");
+ startDialog("intro");}
+window.addEventListener("keydown",function(ev){
+ if(ev.key==="Escape"&&S.panel==="ending")closeEnding();});
+
+/* 隐藏小物件持久化 */
+document.querySelectorAll(".egg").forEach(function(b,i){
+ if(ST.eggs[i])b.classList.add("found");
+ b.addEventListener("click",function(){ST.eggs[i]=true;
+  eggsFound=Object.keys(ST.eggs).length;checkSides();questHUD();saveAll();});});
+eggsFound=Object.keys(ST.eggs).length;
+
+/* ---------- 概率遭遇（看运气，不靠固定步数） ---------- */
+var ENC_BASE={"灶房":0.045,"宴席厅":0.04,"漆器陈列":0.02,"遣册书房":0.018,"庭院":0.012};
+var PHASES={active:{mult:2.2,mood:"🌶 食材活跃中，烟火气正浓"},quiet:{mult:0.45,mood:"🍃 宅院安静，食材在歇脚"},
+ normal:{mult:1,mood:"🌾 烟火寻常"}};
+var phase="normal",phaseTimer=null,coolSteps=5;
+function setPhase(p){phase=p;moodTxt=PHASES[p].mood;questHUD();}
+function schedulePhase(){clearTimeout(phaseTimer);
+ var dur=phase==="active"?45000+Math.random()*45000:phase==="quiet"?40000+Math.random()*40000:60000+Math.random()*50000;
+ phaseTimer=setTimeout(function(){
+  var opts=["active","quiet","normal"].filter(function(x){return x!==phase;});
+  setPhase(opts[Math.floor(Math.random()*opts.length)]);schedulePhase();},dur);}
+function encChance(zone){var base=ENC_BASE[zone]!==undefined?ENC_BASE[zone]:0.015;
+ return Math.min(0.25,base*PHASES[phase].mult);}
+function encCooldown(){coolSteps=3+Math.floor(Math.random()*5);} /* 3-7格短随机冷却 */
+function encRoll(zone,rand){ /* 每格独立掷概率 */
+ if(!S.encOn||S.panel||S.dlg||S.encFlash||B)return false;
+ if(coolSteps>0){coolSteps--;return false;}
+ var r=(rand!==undefined?rand:Math.random());
+ if(r<encChance(zone)){triggerEncounter();return true;}
+ return false;}
+window.__encRoll=encRoll;
+setPhase(["active","quiet","normal"][Math.floor(Math.random()*3)]);schedulePhase();
+
+/* ---------- BGM：自动播放，场景切换 ---------- */
+var TRACKS={
+ explore:{tempo:340,type:"triangle",vol:.10,notes:[523,587,659,784,659,587,523,440,523,587,659,587,784,659,587,523]},
+ battle:{tempo:190,type:"square",vol:.07,notes:[392,392,466,392,523,466,392,349,392,392,466,587,523,466,392,0]},
+ boss:{tempo:150,type:"square",vol:.08,notes:[330,330,392,330,466,392,330,294,330,330,392,523,466,392,349,330]},
+ game:{tempo:220,type:"triangle",vol:.09,notes:[659,784,880,784,659,587,659,784,880,1046,880,784,659,587,523,587]},
+ ending:{tempo:460,type:"sine",vol:.11,notes:[523,659,784,880,784,659,587,659,523,587,659,784,659,587,523,0]}};
+var bgm={ctx:null,gain:null,timer:null,idx:0,track:"explore",on:true,unlocked:false,playing:false};
+function bgmNote(){if(!bgm.ctx||!bgm.on)return;var tr=TRACKS[bgm.track];
+ var f=tr.notes[bgm.idx%tr.notes.length];bgm.idx++;if(!f)return;
+ try{var o=bgm.ctx.createOscillator(),g=bgm.ctx.createGain();
+  o.type=tr.type;o.frequency.value=f;
+  g.gain.setValueAtTime(tr.vol,bgm.ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,bgm.ctx.currentTime+tr.tempo/1000*1.6);
+  o.connect(g);g.connect(bgm.gain);o.start();o.stop(bgm.ctx.currentTime+tr.tempo/1000*1.7);}catch(e){}}
+function bgmStart(){if(!bgm.ctx||bgm.playing||!bgm.on)return;
+ bgm.playing=true;bgmNote();
+ bgm.timer=setInterval(bgmNote,TRACKS[bgm.track].tempo);}
+function bgmStop(){bgm.playing=false;clearInterval(bgm.timer);bgm.timer=null;}
+function setTrack(t){if(!TRACKS[t]||bgm.track===t&&bgm.playing)return;
+ var was=bgm.playing;bgm.track=t;bgm.idx=0;
+ if(bgm.ctx&&bgm.gain&&was){ /* 淡出再淡入，不叠轨 */
+  try{var now=bgm.ctx.currentTime;
+   bgm.gain.gain.cancelScheduledValues(now);
+   bgm.gain.gain.setValueAtTime(bgm.gain.gain.value,now);
+   bgm.gain.gain.linearRampToValueAtTime(0.001,now+0.25);
+   bgm.gain.gain.linearRampToValueAtTime(1,now+0.7);}catch(e){}}
+ if(was){bgmStop();bgmStart();}}
+function bgmUnlock(){if(bgm.unlocked)return;
+ try{var ACtor=window.AudioContext||window.webkitAudioContext;if(!ACtor)return;
+  if(!bgm.ctx){bgm.ctx=new ACtor();bgm.gain=bgm.ctx.createGain();
+   bgm.gain.gain.value=1;bgm.gain.connect(bgm.ctx.destination);}
+  var p=bgm.ctx.resume&&bgm.ctx.resume();
+  var done=function(){if(bgm.ctx.state==="running"||!bgm.ctx.state){
+    bgm.unlocked=true;bgmStart();}};
+  if(p&&p.then)p.then(done).catch(function(){});else done();
+ }catch(e){}}
+/* 音乐按钮：默认开，只做静音开关（替换旧监听） */
+(function(){var old=document.getElementById("musicBtn");if(!old)return;
+ var b=old.cloneNode(true);old.parentNode.replaceChild(b,old);
+ b.textContent="♪ 音乐开";
+ b.addEventListener("click",function(ev){ev.stopPropagation();
+  bgm.on=!bgm.on;b.textContent=bgm.on?"♪ 音乐开":"♪ 音乐关";
+  if(bgm.on){bgmUnlock();bgmStart();}else bgmStop();});})();
+/* 加载即尝试，第一次任意交互自动解锁 */
+bgmUnlock();
+["pointerdown","touchstart","keydown","click"].forEach(function(ev){
+ window.addEventListener(ev,function(){bgmUnlock();},{passive:true});});
+
+
+/* ---------- 存档码导出/导入 ---------- */
+function exportCode(){saveAll(true);
+ return "XZ1."+btoa(unescape(encodeURIComponent(JSON.stringify(saveData()))));}
+function importCode(code){try{code=String(code||"").trim();
+ if(code.indexOf("XZ1.")!==0)throw new Error("prefix");
+ var o=migrateSave(JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))));
+ ST=o.story;S.story=ST;S.tasks=o.tasks;S.collected=o.collected;S.videosSeen=o.videosSeen;
+ S.x=o.x;S.y=o.y;if(o.settings&&o.settings.encOn!==undefined)S.encOn=o.settings.encOn;
+ refreshAfterLoad();saveAll();return true;
+ }catch(e){toast("存档码无效，导入失败");return false;}}
+function refreshAfterLoad(){
+ ["vessel","food","game","history"].forEach(function(k){var t=document.getElementById("t-"+k);
+  if(t)t.classList.toggle("done",!!S.tasks[k]);});
+ document.querySelectorAll(".egg").forEach(function(b,i){
+  b.classList.toggle("found",!!ST.eggs[i]);});
+ eggsFound=Object.keys(ST.eggs).length;
+ if(blocked(S.x,S.y)){S.x=450;S.y=990;}
+ updateCollect();checkQuest();questHUD();}
+
+/* ---------- 五区存档点：君幸食灯 ---------- */
+var LAMPS=[
+ {zone:"庭院",x:450,y:760,line:"灯火摇曳，你想起遣册上的字迹。决心充满了庭院。",existing:true},
+ {zone:"灶房",x:470,y:420,line:"灶火与灯火相映，炙香扑鼻。决心充满了灶房。"},
+ {zone:"宴席厅",x:980,y:700,line:"席间烛火温柔，君幸食的祝愿在耳边。决心充满了宴席厅。"},
+ {zone:"漆器陈列",x:880,y:440,line:"漆器在灯下泛着温润的光。决心充满了陈列架。"},
+ {zone:"遣册书房",x:1280,y:150,line:"竹简在灯下摊开，字字都是家宴。决心充满了书房。"}];
+var lampCss=document.createElement("style");lampCss.textContent=
+ ".saveLamp{position:absolute;transform:translate(-50%,-50%);z-index:6;background:none;border:none;cursor:pointer;text-align:center;padding:0}"
+ +".saveLamp .core{width:22px;height:22px;margin:0 auto;background:#ffd94d;transform:rotate(45deg);border:3px solid #fff;animation:savePulse 1.2s ease-in-out infinite alternate}"
+ +".saveLamp .tag{display:inline-block;margin-top:10px;background:#000;color:#ffd94d;border:2px solid #ffd94d;padding:2px 10px;font-size:12.5px;white-space:nowrap}"
+ +".saveLamp.near .core{width:30px;height:30px;background:#fff2b0}"
+ +".saveLamp.near .tag{background:#ffd94d;color:#000;font-weight:700}";
+document.head.appendChild(lampCss);
+var nearLamp=null,pendingLamp=null;
+function fmtTime(ts){if(!ts)return "刚刚";var d=new Date(ts);
+ return d.getHours()+":"+("0"+d.getMinutes()).slice(-2);}
+function interactLamp(lamp){ST.respawn={x:lamp.x,y:lamp.y,zone:lamp.zone};S.healed=true;
+ saveAll();blip(784,.2);
+ S.dlg=[["旁白",lamp.line],
+  ["狸猫管家","状态回满，进度记下了（"+fmtTime(Date.now())+"）。当前："
+   +ACTS[Math.min(ST.act,5)].name+"。下次倒下，就在"+lamp.zone+"的灯下醒来。"]];
+ S.dlgIdx=0;pendingChoices=null;showDlg();}
+LAMPS.forEach(function(lamp){
+ if(lamp.existing){lamp.el=document.getElementById("saveLight");
+  if(lamp.el)lamp.el.addEventListener("click",function(){
+   ST.respawn={x:lamp.x,y:lamp.y,zone:lamp.zone};S.healed=true;saveAll();});
+  return;}
+ var b=document.createElement("button");b.className="saveLamp";
+ b.style.left=lamp.x+"px";b.style.top=lamp.y+"px";
+ b.setAttribute("aria-label",lamp.zone+"君幸食灯存档点");
+ b.innerHTML='<div class="core"></div><span class="tag">君幸食灯 · '+lamp.zone+'</span>';
+ b.addEventListener("click",function(ev){ev.stopPropagation();
+  if(S.panel||S.dlg||B)return;
+  if(Math.hypot(S.x-lamp.x,S.y-lamp.y)<160)interactLamp(lamp);
+  else{pendingLamp=lamp;var path=window.findPathTo?findPathTo(lamp.x,lamp.y,120):null;
+   if(path&&path.length){S.path=path;S.pending=null;}
+   else{S.x=lamp.x;S.y=lamp.y+60;interactLamp(lamp);pendingLamp=null;}}});
+ world.appendChild(b);lamp.el=b;});
+setInterval(function(){var best=null,bd=1e9;
+ LAMPS.forEach(function(l){var d=Math.hypot(S.x-l.x,S.y-l.y);
+  if(d<bd){bd=d;best=l;}if(l.el)l.el.classList.toggle("near",d<160);});
+ nearLamp=bd<160?best:null;
+ if(pendingLamp&&Math.hypot(S.x-pendingLamp.x,S.y-pendingLamp.y)<160
+    &&!S.panel&&!S.dlg&&!B){var l=pendingLamp;pendingLamp=null;S.path=[];interactLamp(l);}
+},300);
+window.addEventListener("keydown",function(ev){
+ if((ev.key==="e"||ev.key==="E"||ev.key==="Enter")&&nearLamp&&!S.near&&!S.panel&&!S.dlg&&!B){
+  ev.preventDefault();interactLamp(nearLamp);}});
+/* 战斗倒下：在最近存档点醒来 */
+var _btDeath=btDeath;
+btDeath=function(){_btDeath();if(!B)return;
+ var c=btEl("btCmds");
+ var b=btBtn(ST.respawn?("在"+ST.respawn.zone+"灯下醒来"):"在庭院灯下醒来",function(){
+  var r=ST.respawn||{x:450,y:760,zone:"庭院"};
+  btClose();S.x=r.x;S.y=r.y+60;S.path=[];S.pending=null;S.healed=true;
+  toast("你在"+r.zone+"的君幸食灯下醒来，状态回满");saveAll();});
+ c.appendChild(b);};
+
+/* ---------- 开局界面：继续/新游戏 ---------- */
+function applySettings(){var eb=document.getElementById("encBtn");
+ if(eb)eb.textContent=S.encOn?"食材遭遇开":"食材遭遇关";
+ if(SETTINGS.musicOn===false){bgm.on=false;bgmStop();
+  var mb=document.getElementById("musicBtn");if(mb)mb.textContent="♪ 音乐关";}}
+function newGame(){storeDel(SAVE_KEY);storeDel(BAK_KEY);hadSave=false;
+ ST=JSON.parse(JSON.stringify(DEF));S.story=ST;
+ S.tasks={vessel:false,food:false,game:false,history:false};
+ S.collected={};S.videosSeen={};S.certShown=false;S.x=450;S.y=990;S.path=[];S.pending=null;
+ refreshAfterLoad();saveAll(true);startDialog("intro");}
+function continueGame(){refreshAfterLoad();
+ if(ST.act>0||ST.metButler)endDialog();
+ toast("欢迎回来 · "+ACTS[Math.min(ST.act,5)].name);}
+(function(){var el=document.createElement("div");el.id="startScreen";
+ el.style.cssText="position:fixed;inset:0;z-index:90;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px";
+ var summary=hadSave?("存档：第"+ST.cycle+"周目 · "+ACTS[Math.min(ST.act,5)].name
+   +" · 食材 "+collectedN()+"/65 · ♥"+ST.mercy+" ⚔"+ST.force
+   +(loadedSave&&loadedSave.ts?" · "+fmtTime(loadedSave.ts)+" 存档":"")):"暂无存档";
+ el.innerHTML="<div style=\"width:min(560px,94vw);border:4px solid #fff;padding:28px;text-align:center;background:#0a0a12\">"
+  +"<div style=\"font-size:15px;letter-spacing:3px;color:#ffd94d\">君 幸 食 · 君 幸 酒</div>"
+  +"<h1 style=\"letter-spacing:4px;margin:10px 0\">辛追夫人的家宴</h1>"
+  +"<p style=\"line-height:1.8;color:#ddd\">走进轪侯家的宅院：备膳、识器、读遣册，<br>最后为夫人敬一杯酒。你的选择，决定结局。</p>"
+  +"<p style=\"color:#bfe3c8;font-size:14px\">"+summary+"</p>"
+  +(saveNotice?"<p style=\"color:#ffb3a0;font-size:13.5px;line-height:1.6\">"+saveNotice+"</p>":"")
+  +"<button id=\"btnContinue\" style=\"background:#000;color:#fff;border:3px solid #f7941d;padding:13px 30px;min-height:52px;font-size:17px;font-family:inherit;cursor:pointer;margin:6px\">"
+  +(hadSave?"继续游戏":"开始游戏")+"</button>"
+  +(hadSave?"<button id=\"btnNew\" style=\"background:#000;color:#fff;border:3px solid #888;padding:13px 30px;min-height:52px;font-size:17px;font-family:inherit;cursor:pointer;margin:6px\">新游戏</button>":"")
+  +"<div id=\"newConfirm\" style=\"display:none;margin-top:10px;color:#ffb3a0\">新游戏会覆盖当前存档，确定吗？<br>"
+  +"<button id=\"btnNewYes\" style=\"background:#c0453a;color:#fff;border:3px solid #fff;padding:10px 24px;font-size:15px;font-family:inherit;cursor:pointer;margin:6px\">确定覆盖</button>"
+  +"<button id=\"btnNewNo\" style=\"background:#000;color:#fff;border:3px solid #888;padding:10px 24px;font-size:15px;font-family:inherit;cursor:pointer;margin:6px\">取消</button></div>"
+  +"<p style=\"font-size:12.5px;color:#999\">🏮 五区君幸食灯可存档 · 进度也会自动存档</p></div>";
+ document.body.appendChild(el);S.panel="start";
+ function closeStart(){el.style.display="none";if(S.panel==="start")S.panel=null;S.keys={};}
+ document.getElementById("btnContinue").onclick=function(){bgmUnlock();closeStart();
+  if(hadSave)continueGame();else{saveAll(true);}};
+ var bn=document.getElementById("btnNew");
+ if(bn)bn.onclick=function(){document.getElementById("newConfirm").style.display="block";};
+ var by=document.getElementById("btnNewYes");
+ if(by)by.onclick=function(){bgmUnlock();closeStart();newGame();};
+ var bno=document.getElementById("btnNewNo");
+ if(bno)bno.onclick=function(){document.getElementById("newConfirm").style.display="none";};
+})();
+applySettings();
+window.__SAVE={saveAll:saveAll,exportCode:exportCode,importCode:importCode,
+ newGame:newGame,continueGame:continueGame,interactLamp:interactLamp,LAMPS:LAMPS,
+ get hadSave(){return hadSave;},get storageOK(){return storageOK;},
+ migrateSave:migrateSave,SAVE_KEY:SAVE_KEY,BAK_KEY:BAK_KEY};
+
+
+/* 更新探针接口指向包装后函数 */
+if(window.__XZ){window.__XZ.renderVessel=renderVessel;window.__XZ.openPanel=openPanel;
+ window.__XZ.closePanel=closePanel;window.__XZ.renderGame=renderGame;window.__XZ.finishGame=finishGame;}
+if(window.__BT){window.__BT.btEnd=btEnd;window.__BT.btClose=btClose;
+ window.__BT.startBattle=startBattle;window.__BT.btDeath=btDeath;window.__BT.renderGame=renderGame;}
+
+/* ---------- 初始化与探针接口 ---------- */
+checkQuest();questHUD();
+window.__STORY={get ST(){return ST;},ACTS:ACTS,SIDES:SIDES,checkQuest:checkQuest,
+ calcEnding:calcEnding,showEnding:showEnding,closeEnding:closeEnding,newCycle:newCycle,
+ missingList:missingList,attitude:attitude,sideDoneN:sideDoneN,saveAll:saveAll,openQuest:openQuest};
+window.__ENC2={encRoll:encRoll,encChance:encChance,setPhase:setPhase,
+ get phase(){return phase;},get cool(){return coolSteps;},
+ setCool:function(n){coolSteps=n;},PHASES:PHASES,ENC_BASE:ENC_BASE};
+window.__BGM={bgm:bgm,setTrack:setTrack,unlock:bgmUnlock,start:bgmStart,stop:bgmStop,TRACKS:TRACKS};
+})();
 
 /* 开场对话：须在交谈系统全部定义后启动 */
 startDialog("intro");
