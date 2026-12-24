@@ -674,7 +674,7 @@ function updateGame(dt){
 }
 function drawGame(){
   var cv=document.getElementById("gameCanvas");if(!cv)return;
-  var c=cv.getContext("2d");
+  var c=cv.getContext&&cv.getContext("2d");if(!c)return;
   c.clearRect(0,0,720,440);
   c.fillStyle="#8a6a45";c.fillRect(0,392,720,48);
   c.fillStyle="rgba(255,240,200,.25)";c.fillRect(0,392,720,6);
@@ -1083,7 +1083,7 @@ function openIngredientEnc(idx){
   var imgKey=KEYIMG[a[0]]||cat.img,im=IMGS[imgKey];
   var art=im?'<img src="'+im.f+'" alt="" style="width:190px;height:190px;object-fit:cover;border:4px solid #fff">'
     :'<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="'+cat.color+'" stroke="#fff" stroke-width="5"/><text x="75" y="92" text-anchor="middle" font-size="44" fill="#fff" font-weight="900">'+a[0].slice(0,1)+'</text></svg>';
-  ENC.__ing={name:a[0]+(a[2]?" ★":""),art:art,panel:null,noPanel:true,
+  ENC.__ing={name:a[0]+(a[2]?" ★":""),art:art,panel:null,noPanel:true,isIng:true,idx:idx,ingName:a[0],cat:a[1],taste:a[3],
     open:"野生的「"+a[0]+"」出现了！它好像有话要跟你说。",
     bubble:"君幸食——先听我说完。",
     look:"「"+a[0]+"」属"+cat.full+"类，列于遣册与遗存互证的 65 项食材辅料"+(a[2]?"，还是 13 项重点之一":"")+"。"+cat.desc,
@@ -1108,12 +1108,455 @@ window.triggerEncounter=triggerEncounter;window.openIngredientEnc=openIngredient
   enc.addEventListener("click",function(ev){if(ev.target===enc)closeEnc();});})();
 window.addEventListener("error",function(){
   try{
-    if(S.panel&&S.panel!=="enc"&&!document.getElementById("overlay").classList.contains("show")){S.panel=null;G.playing=false;}
+    if(S.panel&&S.panel!=="enc"&&S.panel!=="battle"&&!document.getElementById("overlay").classList.contains("show")){S.panel=null;G.playing=false;}
     if(S.panel==="enc"&&!document.getElementById("enc").classList.contains("show"))S.panel=null;
     if(S.dlg&&!document.getElementById("dialog").classList.contains("show"))S.dlg=null;
     S.encFlash=false;flashEl.style.opacity="0";bangEl.style.display="none";
   }catch(e){}
 });
+/* ===== 传说之下式战斗（原创文案美术，只借机制形式）+ 灶房双入口 ===== */
+var B=null;
+var BT_CSS="#battle{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;font-family:inherit}"
++"#battle.show{display:flex}#btStage{text-align:center;position:relative;margin-bottom:8px}"
++"#btArt{line-height:0}#btArt img{width:150px;height:150px;object-fit:cover;border:4px solid #fff}"
++"#btBubble{position:absolute;left:calc(50% + 80px);top:4px;background:#fff;color:#000;border:3px solid #000;border-radius:12px;padding:8px 12px;max-width:270px;font-size:14.5px;line-height:1.5;text-align:left}"
++"#btName{font-size:18px;letter-spacing:3px;margin-top:6px}#btName.spare{color:#ffd94d}"
++"#btBox{border:4px solid #fff;background:#000;touch-action:none;max-width:94vw}"
++"#btText{width:min(760px,94vw);border:4px solid #fff;padding:10px 16px;min-height:64px;font-size:15.5px;line-height:1.6;margin-top:10px;background:#000;white-space:pre-line}"
++"#btCmds{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:94vw}"
++"#btCmds button{background:#000;color:#fff;border:3px solid #f7941d;padding:9px 20px;font-size:16px;letter-spacing:2px;font-family:inherit;cursor:pointer}"
++"#btCmds button:hover{color:#ffd94d;border-color:#ffd94d}#btCmds button.spare{color:#ffd94d;border-color:#ffd94d}"
++"#btCmds button:disabled{opacity:.45;cursor:default}"
++"#btHp{margin-top:10px;font-size:15px;letter-spacing:1px}#btHpBar{display:inline-block;width:130px;height:16px;background:#5a0d0d;vertical-align:middle;margin:0 8px;border:2px solid #fff}"
++"#btHpFill{height:100%;background:#ffd94d}#btTiming{position:relative;width:min(560px,90vw);height:34px;border:3px solid #fff;margin-top:10px;display:none;background:linear-gradient(90deg,#333 0 38%,#ffd94d 47% 53%,#333 62%)}"
++"#btMarker{position:absolute;top:0;width:6px;height:100%;background:#e33;left:0}"
++"@media(max-width:640px){#btBubble{position:static;margin:8px auto 0}#btArt img{width:110px;height:110px}}";
+(function(){var st=document.createElement("style");st.textContent=BT_CSS;document.head.appendChild(st);
+ var d=document.createElement("div");d.id="battle";d.setAttribute("role","dialog");d.setAttribute("aria-label","战斗");
+ d.innerHTML='<div id="btStage"><div id="btArt"></div><div id="btBubble"></div><div id="btName"></div></div>'
+ +'<canvas id="btBox" width="560" height="240"></canvas>'
+ +'<div id="btTiming"><div id="btMarker"></div></div>'
+ +'<div id="btText"></div><div id="btCmds"></div>'
+ +'<div id="btHp">狸猫管家 LV 1<span id="btHpBar"><div id="btHpFill"></div></span><span id="btHpNum"></span></div>';
+ document.body.appendChild(d);})();
+function btEl(id){return document.getElementById(id);}
+var ACT_CHAINS={
+ "鲫鱼":{steps:["夸它鲜","夸它鲜"],hint:"它最在意自己鲜不鲜。",flavor:"串烤鲫鱼的主角，鳞光闪闪。"},
+ "鲤鱼":{steps:["夸它鲜","夸它鲜"],hint:"夸鲜，准没错。",flavor:"鱼脍的好料，讲究一个鲜。"},
+ "辣椒":{steps:["喝水","扇风"],hint:"先喝水，再扇风，它就软了。",flavor:"辣得理直气壮。"},
+ "花椒":{steps:["忍住麻","忍住麻"],hint:"忍住麻，别喊出声。",flavor:"麻意上头，嘴唇在跳舞。"},
+ "甜瓜":{steps:["敲一敲听熟没熟"],hint:"敲一敲，听听熟没熟。",flavor:"随葬的时鲜，甜香扑鼻。"},
+ "藕":{steps:["数孔","数孔"],hint:"数清它的孔，它就开心。",flavor:"藕片汤的主角，孔孔分明。"},
+ "稻":{steps:["鞠躬谢粮"],hint:"对粮食，要鞠躬道谢。",flavor:"五谷之首，沉甸甸的。"},
+ "姜":{steps:["喝水","夸它暖"],hint:"姜是暖的，夸它暖。",flavor:"豆豉姜里少不了它。"},
+ "鸡":{steps:["夸它壮","夸它壮"],hint:"夸它壮实。",flavor:"遣册里出现最多的肉禽。"}};
+var CAT_ACT={
+ fish:{steps:["夸它鲜","夸它鲜"],hint:"水产都爱听一个鲜字。",flavor:"江河湖鲜，遣册六法烹之。"},
+ spice:{steps:["喝水","扇风"],hint:"调味品脾气冲，先降降火。",flavor:"五味之魂，少它不成席。"},
+ fruit:{steps:["敲一敲听熟没熟"],hint:"瓜果要敲一敲听熟没熟。",flavor:"时鲜瓜果，甜润解腻。"},
+ veg:{steps:["闻清香","夸它嫩"],hint:"蔬菜爱听夸它嫩。",flavor:"清清爽爽，羹汤常客。"},
+ grain:{steps:["鞠躬谢粮"],hint:"对粮食鞠躬道谢。",flavor:"主食根基，蒸饭煮羹。"},
+ meat:{steps:["夸它壮"],hint:"夸它壮实就对了。",flavor:"肉禽上桌，宴席才隆重。"}};
+var TASTE_BULLET={"甘":"💧","辛":"🌶","酸":"🍋","苦":"🔪","咸":"🧂"};
+var COLOR_HINT={white:"白色弹幕：碰到就扣血，躲开它！",blue:"蓝色弹幕：你不动它就不伤你——静止！",
+ orange:"橙色弹幕：静止才扣血——动起来！",green:"绿色弹幕：碰到回血，主动去接！"};
+function btModeFor(e,turn){
+ if(e.special)return turn<=1?"red":(turn<=3?"blue":"green");
+ if(e.cat==="fish")return "blue";
+ if(e.cat==="spice")return "green";
+ if(e.cat==="veg")return "purple";
+ return "red";}
+function btLines(e){
+ if(e.special)return ["无礼的客人，宴席有宴席的规矩。","我的藕片汤，你也敢说难吃？","君幸食——先学会好好说话。","（夫人的气势压得烛火都矮了三分。）"];
+ var pool={
+  fish:["鲜不鲜，你尝了才知道！","别小看我，串烤我可是头牌！","水里游的，脾气也滑溜。"],
+  spice:["辣到你服气为止！","五味少了我，这席就散了！","麻辣鲜香，我全占了。"],
+  fruit:["我甜得很，你别不识货！","敲我可以，轻点敲！","时鲜懂不懂？时鲜！"],
+  veg:["清清爽爽，也能让你手忙脚乱。","别看我素，我有我的倔。","羹汤里见真章。"],
+  grain:["粒粒皆辛苦，懂不懂？","我养活了多少人，你数数。","沉甸甸的，是分量。"],
+  meat:["壮实着呢，放马过来！","宴席没我，不叫宴席。","炙烤的香气，就是我的战旗。"]};
+ return pool[e.cat]||["君幸食——先过我这一关！","遣册上写着我的名字呢。","好好说话，本来不用打的。"];}
+function startBattle(enemy){
+ closeEnc();
+ B={e:enemy,turn:1,phase:"menu",php:20,pmax:20,bullets:[],soul:{x:280,y:120,vx:0,vy:0,lane:1,shield:"up"},
+    keys:{},invuln:0,raf:0,last:0,dodgeT:0,spawnT:0,pattern:0,items:[{n:"君幸食饭团",heal:8,c:2},{n:"耳杯茶",heal:5,c:2}],
+    hints:{},actIdx:0,dense:1,over:false,mode:"red",moving:false,fightPos:0,fightDir:1,pointer:null};
+ enemy.hp=enemy.maxhp;enemy.anger=enemy.maxAnger;
+ S.panel="battle";S.keys={};S.path=[];S.pending=null;
+ btEl("btArt").innerHTML=enemy.art;
+ btEl("battle").classList.add("show");
+ btSay(enemy.special?"（夫人缓缓起身，宴席厅的烛火齐齐一晃。）":"* "+enemy.name+" 生气了！战斗开始。");
+ btBubble(enemy.special?"无礼。坐下，好好说话。":"哼！不好好说话，就别怪我不客气！");
+ btUpdate();btMenu();blip(196,.25);
+}
+function btBubble(t){btEl("btBubble").textContent=t;}
+function btSay(t){btEl("btText").textContent=t;}
+function btUpdate(){
+ if(!B)return;var e=B.e;
+ var nm=btEl("btName");nm.textContent=e.name+(e.anger>0?"（怒气 "+e.anger+"）":"");
+ nm.className=btCanSpare()?"spare":"";
+ btEl("btHpFill").style.width=Math.max(0,B.php/B.pmax*100)+"%";
+ btEl("btHpNum").textContent="HP "+Math.max(0,B.php)+" / "+B.pmax;
+}
+function btCanSpare(){return B&&(B.e.anger<=0||B.e.hp<=B.e.maxhp*0.25);}
+function btBtn(label,fn,cls,dis){var b=document.createElement("button");b.textContent=label;
+ if(cls)b.className=cls;if(dis)b.disabled=true;
+ b.onclick=function(){blip(660,.06);fn();};return b;}
+function btMenu(){
+ if(!B||B.over)return;B.phase="menu";btUpdate();btDraw();
+ var c=btEl("btCmds");c.innerHTML="";
+ c.appendChild(btBtn("⚔ 战斗",btFightStart));
+ c.appendChild(btBtn("💬 行动",btActMenu));
+ c.appendChild(btBtn("🎒 物品",btItemMenu));
+ c.appendChild(btBtn("🕊 仁慈",btMercyMenu,btCanSpare()?"spare":""));
+}
+function btBack(c){c.appendChild(btBtn("↩ 返回",function(){btSay("* 轮到你了。");btMenu();}));}
+function btActMenu(){
+ B.phase="act";var c=btEl("btCmds");c.innerHTML="";var e=B.e;
+ c.appendChild(btBtn("查看",function(){btAfterAct("* "+e.name+" 攻 "+e.atk+" 防 "+e.def+"。"+e.flavor+"（暗示："+e.hint+"）",0);}));
+ var opts=[];e.chain.forEach(function(s){if(opts.indexOf(s)<0)opts.push(s);});
+ ["安抚","夸奖","道歉"].forEach(function(s){if(opts.indexOf(s)<0)opts.push(s);});
+ opts.forEach(function(label){c.appendChild(btBtn(label,function(){btDoAct(label);}));});
+ btBack(c);
+}
+function btDoAct(label){
+ var e=B.e,need=e.chain[B.actIdx];
+ if(label===need){B.actIdx++;e.anger=B.actIdx>=e.chain.length?0:Math.max(0,e.anger-1);
+   btAfterAct("* 你「"+label+"」了。"+e.name+" 的怒气降了。"+(B.actIdx>=e.chain.length?"它看起来愿意和解了。":""),-1);}
+ else if(label==="道歉"&&!B.apologized){B.apologized=true;e.anger=Math.max(0,e.anger-1);
+   btAfterAct("* 你认真道了歉。"+e.name+" 的脸色缓和了一点。",-1);}
+ else if(label==="安抚"||label==="夸奖"){btAfterAct("* 你试着"+label+"，但"+e.name+" 不吃这一套。（查看一下它的喜好？）",0);}
+ else{e.anger=Math.min(e.maxAnger+2,e.anger+1);B.dense=Math.min(2,B.dense+0.3);
+   btAfterAct("* 这一步做错了！"+e.name+" 更生气了，弹幕变密了。",1);}
+}
+function btAfterAct(txt,delta){
+ btSay(txt);btUpdate();
+ if(B.e.anger<=0){btBubble(B.e.special?"……罢了。知错能改，坐下吃饭吧。":"哼，算你会说话。");
+   setTimeout(function(){if(B&&!B.over){btSay("* "+B.e.name+" 不生气了。名字变黄了——可以饶恕它。");btMenu();}},900);return;}
+ setTimeout(function(){if(B&&!B.over)btEnemyTurn();},1000);
+}
+function btItemMenu(){
+ B.phase="item";var c=btEl("btCmds");c.innerHTML="";
+ B.items.forEach(function(it){c.appendChild(btBtn(it.n+"×"+it.c+"（+"+it.heal+"）",function(){
+   if(it.c<=0)return;it.c--;B.php=Math.min(B.pmax,B.php+it.heal);
+   btSay("* 你吃下了"+it.n+"，回复 "+it.heal+" 点 HP。");btUpdate();
+   setTimeout(function(){if(B&&!B.over)btEnemyTurn();},900);},"",it.c<=0));});
+ btBack(c);
+}
+function btMercyMenu(){
+ B.phase="mercy";var c=btEl("btCmds");c.innerHTML="";
+ c.appendChild(btBtn("饶恕",function(){btEnd("spare");},btCanSpare()?"spare":""));
+ if(!B.e.special)c.appendChild(btBtn("逃跑",function(){btEnd("flee");}));
+ else c.appendChild(btBtn("逃跑（夫人面前逃不掉）",function(){}, "",true));
+ btBack(c);
+}
+function btFightStart(){
+ B.phase="fight";B.fightPos=0;B.fightDir=1;
+ btEl("btCmds").innerHTML="";btEl("btTiming").style.display="block";
+ btSay("* 看准时机，点击战斗框或按空格出招！越靠近中心伤害越高。");
+ B.last=performance.now();
+ cancelAnimationFrame(B.raf);
+ (function tick(now){if(!B||B.phase!=="fight")return;
+   var dt=Math.min(.05,(now-B.last)/1000);B.last=now;
+   B.fightPos+=B.fightDir*dt*1.4;
+   if(B.fightPos>=1){B.fightPos=1;B.fightDir=-1;}
+   if(B.fightPos<=0){B.fightPos=0;B.fightDir=1;}
+   btEl("btMarker").style.left=(B.fightPos*100)+"%";
+   B.raf=requestAnimationFrame(tick);})(B.last);
+}
+function btFightHit(){
+ if(!B||B.phase!=="fight")return;
+ cancelAnimationFrame(B.raf);btEl("btTiming").style.display="none";
+ var dist=Math.abs(B.fightPos-.5),dmg=dist<.06?12:dist<.15?9:dist<.3?6:3;
+ B.e.hp-=dmg;btUpdate();
+ if(B.e.hp<=0){btEnd("win",dmg);return;}
+ btSay("* 你挥出一击，造成 "+dmg+" 点伤害！"+B.e.name+" 还剩 "+B.e.hp+" HP。");
+ btBubble(btLines(B.e)[B.turn%btLines(B.e).length]);
+ setTimeout(function(){if(B&&!B.over)btEnemyTurn();},1100);
+}
+function btEnemyTurn(){
+ if(!B||B.over)return;
+ B.turn++;B.phase="dodge";B.bullets=[];B.dodgeT=0;B.spawnT=0;
+ B.pattern=(B.pattern+1)%6;
+ var newMode=btModeFor(B.e,B.turn);
+ var modeMsg="";
+ if(newMode!==B.mode){B.mode=newMode;
+   modeMsg={blue:"蓝心模式：重力生效！落在框底，按 ↑ 跳跃躲地面弹幕。",
+     green:"绿心模式：原地不动，按方向键举盾，挡住四面来袭！",
+     purple:"紫心模式：只能在三条线上移动，↑↓ 换线！",
+     red:"红心模式：自由移动躲弹幕。"}[newMode];
+   B.soul.x=280;B.soul.y=newMode==="blue"?222:newMode==="green"?120:120;B.soul.vy=0;B.soul.lane=1;}
+ var sizes=[[560,240],[440,200],[620,180],[500,260]];
+ var sz=sizes[B.turn%sizes.length],cv=btEl("btBox");
+ cv.style.width=sz[0]+"px";cv.style.height=sz[1]+"px";
+ btEl("btCmds").innerHTML="";
+ btBubble(btLines(B.e)[B.turn%btLines(B.e).length]);
+ btSay("* "+B.e.name+" 发起了攻击！躲开弹幕！"+(modeMsg?"\n"+modeMsg:""));
+ B.last=performance.now();cancelAnimationFrame(B.raf);
+ B.raf=requestAnimationFrame(btDodgeTick);
+}
+function btSpawn(){
+ var e=B.e,glyph=TASTE_BULLET[e.taste]||"🥢",cv={w:560,h:240};
+ var colors=["white","white","white","blue","orange","green"];
+ var col=colors[Math.floor(Math.random()*colors.length)];
+ if(col!=="white"&&!B.hints[col]){B.hints[col]=true;
+   btSay("* "+COLOR_HINT[col]);}
+ var sp=(95+Math.random()*45)*(B.e.special?1.15:1);
+ function add(x,y,vx,vy,g,extra){var b={x:x,y:y,vx:vx,vy:vy,g:g||glyph,col:col,r:13,t:0};
+   if(extra)for(var k in extra)b[k]=extra[k];B.bullets.push(b);}
+ if(B.mode==="green"){
+   var side=Math.floor(Math.random()*4),g2=col==="green"?"💚":glyph;
+   if(side===0)add(280,6,0,sp*.95,g2,{from:"up"});
+   else if(side===1)add(280,234,0,-sp*.95,g2,{from:"down"});
+   else if(side===2)add(6,120,sp*.95,0,g2,{from:"left"});
+   else add(554,120,-sp*.95,0,g2,{from:"right"});
+   return;}
+ if(B.mode==="blue"){
+   if(Math.random()<.55)add(566,222,-sp*1.25,0,"🥢");
+   else add(Math.random()*560,-10,0,sp*.8,glyph);
+   return;}
+ if(B.mode==="purple"){
+   var lane=Math.floor(Math.random()*3),y=60+lane*60,dir=Math.random()<.5?1:-1;
+   add(dir>0?-12:572,y,dir*sp*1.1,0,glyph);return;}
+ switch(B.pattern){
+  case 0: /* 直射 */ add(Math.random()*560,-12,(Math.random()-.5)*40,sp,glyph);break;
+  case 1: /* 扇形 */ for(var i=-2;i<=2;i++)add(280,-12,i*55,sp,glyph);break;
+  case 2: /* 环绕 */ for(var j=0;j<8;j++){var a=j/8*Math.PI*2;
+     add(280+Math.cos(a)*230,120+Math.sin(a)*105,-Math.cos(a)*sp*.62,-Math.sin(a)*sp*.62,glyph);}break;
+  case 3: /* 波浪 */ add(-12,40+Math.random()*160,sp,0,glyph,{wave:1,baseY:0});break;
+  case 4: /* 追踪慢弹 */ add(Math.random()<.5?-12:572,Math.random()*240,0,0,"🍥",{homing:1});break;
+  default: /* 地面横扫+筷子雨 */ add(572,222,-sp*1.3,0,"🥢");
+     add(Math.random()*560,-12,0,sp*.9,"🥢");break;}
+}
+function btDodgeTick(now){
+ if(!B||B.phase!=="dodge")return;
+ var dt=Math.min(.05,(now-B.last)/1000);B.last=now;B.dodgeT+=dt;
+ if(B.invuln>0)B.invuln-=dt;
+ var dur=B.e.special?7:6;
+ B.spawnT-=dt;
+ var interval=(B.mode==="green"?.85:.62)/B.dense/(B.e.special?1.3:1);
+ if(B.spawnT<=0){B.spawnT=interval;btSpawn();}
+ btMoveSoul(dt);
+ var s=B.soul;
+ B.bullets=B.bullets.filter(function(b){
+   b.t+=dt;
+   if(b.homing){var dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy)||1;
+     b.vx+=dx/d*130*dt;b.vy+=dy/d*130*dt;
+     var v=Math.hypot(b.vx,b.vy);if(v>105){b.vx*=105/v;b.vy*=105/v;}}
+   b.x+=b.vx*dt;b.y+=b.vy*dt;
+   if(b.wave)b.y+=Math.sin(b.t*7)*95*dt;
+   if(b.x<-40||b.x>600||b.y<-40||b.y>280)return false;
+   var hit=Math.hypot(b.x-s.x,b.y-s.y)<b.r+9;
+   if(hit){
+     if(b.col==="green"){B.php=Math.min(B.pmax,B.php+3);
+       if(B.e.anger>0)B.e.anger--;btSay("* 绿色弹幕！回复 3 点 HP，怒气也消了一点。");btUpdate();return false;}
+     if(B.mode==="green"&&b.from&&s.shield===b.from){blip(980,.07);return false;}
+     if(B.invuln>0)return true;
+     if(b.col==="blue"&&!B.moving)return true;
+     if(b.col==="orange"&&B.moving)return true;
+     B.php-=B.e.atk;B.invuln=1;blip(140,.2);btUpdate();
+     btSay("* 被击中了！HP -"+B.e.atk+"。");
+     if(B.php<=0){btDeath();return false;}
+     return false;}
+   return true;});
+ btDraw();
+ if(B&&B.phase==="dodge"&&B.dodgeT>=dur){
+   B.bullets=[];btDraw();
+   btSay("* 躲过去了！轮到你了。");
+   setTimeout(function(){if(B&&!B.over&&B.phase==="wait")btMenu();},500);
+   B.phase="wait";return;}
+ if(B&&B.phase==="dodge")B.raf=requestAnimationFrame(btDodgeTick);
+}
+function btMoveSoul(dt){
+ var s=B.soul,k=B.keys,sp=215,ox=s.x,oy=s.y;
+ var ix=(k.arrowright||k.d?1:0)-(k.arrowleft||k.a?1:0);
+ var iy=(k.arrowdown||k.s?1:0)-(k.arrowup||k.w?1:0);
+ if(B.mode==="green"){
+   if(ix<0)s.shield="left";else if(ix>0)s.shield="right";
+   else if(iy<0)s.shield="up";else if(iy>0)s.shield="down";
+   s.x=280;s.y=120;B.moving=false;return;}
+ if(B.mode==="blue"){
+   s.x+=ix*sp*dt;
+   s.vy+=980*dt;s.y+=s.vy*dt;
+   if(s.y>=222){s.y=222;s.vy=0;if(iy<0)s.vy=-430;}
+   s.x=Math.max(14,Math.min(546,s.x));s.y=Math.max(14,s.y);
+ }else if(B.mode==="purple"){
+   if(iy!==0&&!B.laneCd){s.lane=Math.max(0,Math.min(2,s.lane+iy));B.laneCd=true;
+     setTimeout(function(){if(B)B.laneCd=false;},180);}
+   s.x+=ix*sp*dt;s.x=Math.max(14,Math.min(546,s.x));
+   s.y=60+s.lane*60;
+ }else{
+   if(B.pointer){s.x=B.pointer.x;s.y=B.pointer.y;}
+   else{var m=Math.hypot(ix,iy)||1;s.x+=ix/m*sp*dt;s.y+=iy/m*sp*dt;}
+   s.x=Math.max(14,Math.min(546,s.x));s.y=Math.max(14,Math.min(226,s.y));}
+ B.moving=Math.hypot(s.x-ox,s.y-oy)>0.4;
+}
+function btDraw(){
+ if(!B)return;var cv=btEl("btBox"),ctx=cv.getContext&&cv.getContext("2d");if(!ctx)return;
+ ctx.fillStyle="#000";ctx.fillRect(0,0,560,240);
+ if(B.mode==="purple"){ctx.strokeStyle="#7b4fa6";ctx.lineWidth=3;
+   [60,120,180].forEach(function(y){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(560,y);ctx.stroke();});}
+ if(B.mode==="blue"){ctx.strokeStyle="#3a6fd8";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(0,236);ctx.lineTo(560,236);ctx.stroke();}
+ ctx.font="24px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ B.bullets.forEach(function(b){
+   if(b.col!=="white"){ctx.beginPath();ctx.arc(b.x,b.y,15,0,7);
+     ctx.fillStyle={blue:"rgba(58,111,216,.55)",orange:"rgba(247,148,29,.55)",green:"rgba(70,190,90,.55)"}[b.col];ctx.fill();}
+   ctx.fillText(b.g,b.x,b.y);});
+ var s=B.soul;
+ if(B.mode==="green"){ctx.strokeStyle="#46be5a";ctx.lineWidth=6;ctx.beginPath();
+   var a={up:-Math.PI/2,down:Math.PI/2,left:Math.PI,right:0}[s.shield];
+   ctx.arc(s.x,s.y,34,a-.7,a+.7);ctx.stroke();}
+ var blink=B.invuln>0&&Math.floor(performance.now()/90)%2===0;
+ if(!blink){ctx.font="26px serif";
+   ctx.fillStyle={red:"#e33",blue:"#3a6fd8",green:"#46be5a",purple:"#9b59d0"}[B.mode];
+   ctx.fillText("♥",s.x,s.y);}
+}
+function btCollect(){
+ var e=B.e;
+ if(e.idx!=null&&!S.collected[e.idx]){S.collected[e.idx]=true;updateCollect();}
+}
+function btEnd(kind,dmg){
+ if(!B||B.over)return;B.over=true;cancelAnimationFrame(B.raf);
+ btEl("btTiming").style.display="none";btEl("btCmds").innerHTML="";
+ var e=B.e,txt,bub;
+ if(kind==="win"){btCollect();
+   txt=e.special?"* 夫人摆摆手：「罢了罢了，刀工不错。坐下，藕片汤趁热。」\n* 你赢得了夫人的认可！（主线不受影响）"
+     :"* "+e.name+" 被稳稳做成了一道菜，香气四溢。\n* 你赢了！「"+e.name+"」计入食材收集。";
+   bub=e.special?"君幸食——吃吧。":"好香……我服了。";}
+ else if(kind==="spare"){btCollect();
+   txt=e.special?"* 夫人微微颔首：「知礼的客人，才配得上这席家宴。」\n* 和平解决！夫人请你入席。"
+     :"* 你饶恕了"+e.name+"。它高高兴兴地回到了宴席上。\n* 和平解决！「"+e.name+"」计入食材收集。";
+   bub=e.special?"坐吧，菜还热着。":"君幸食！下次好好说话哦。";}
+ else{txt="* 你溜走了。"+e.name+" 在身后哼了一声。\n* （没有收集到它，下次好好交流试试。）";
+   bub="跑什么跑！";}
+ btSay(txt);btBubble(bub);btUpdate();
+ var c=btEl("btCmds");
+ c.appendChild(btBtn("回到场景",function(){btClose();}));
+}
+function btDeath(){
+ if(!B)return;B.phase="dead";cancelAnimationFrame(B.raf);
+ btEl("btCmds").innerHTML="";btDraw();
+ btSay("决心……\n* 君幸食的祝愿还在耳边。你不能就这样倒下。");
+ btBubble(B.e.special?"起来。宴席还没散呢。":"喂，别睡啊，菜还没上完呢！");
+ var c=btEl("btCmds"),enemy=B.e;
+ c.appendChild(btBtn("重试战斗",function(){startBattle(enemy);}));
+ c.appendChild(btBtn("回到场景",function(){btClose();}));
+}
+function btClose(){
+ cancelAnimationFrame(B?B.raf:0);
+ btEl("battle").classList.remove("show");
+ btEl("btTiming").style.display="none";
+ var cv=btEl("btBox");cv.style.width="";cv.style.height="";
+ B=null;if(S.panel==="battle")S.panel=null;S.keys={};
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+window.addEventListener("keydown",function(ev){
+ if(!B)return;var k=keyName(ev);
+ if(k==="escape"){ev.preventDefault();ev.stopPropagation();btClose();return;}
+ if(["arrowleft","arrowright","arrowup","arrowdown","space"].indexOf(k)>=0){ev.preventDefault();ev.stopPropagation();}
+ B.keys[k]=true;
+ if(k==="space"&&B.phase==="fight")btFightHit();
+},true);
+window.addEventListener("keyup",function(ev){if(B)B.keys[keyName(ev)]=false;},true);
+(function(){var cv=btEl("btBox");
+ function pos(ev){var r=cv.getBoundingClientRect();
+   return {x:(ev.clientX-r.left)/r.width*560,y:(ev.clientY-r.top)/r.height*240};}
+ cv.addEventListener("pointerdown",function(ev){if(!B)return;
+   if(B.phase==="fight"){btFightHit();return;}
+   B.pointer=pos(ev);cv.setPointerCapture(ev.pointerId);});
+ cv.addEventListener("pointermove",function(ev){if(B&&B.pointer)B.pointer=pos(ev);});
+ ["pointerup","pointercancel"].forEach(function(e){cv.addEventListener(e,function(){if(B)B.pointer=null;});});
+})();
+/* 纪念笺在战斗中延后 */
+var _showCert=showCert;
+showCert=function(){if(B){setTimeout(showCert,900);return;}_showCert();};
+/* 交谈指令：加入交流好坏 */
+var encAnger=0;
+var _openEnc=openEnc;
+openEnc=function(id){encAnger=0;_openEnc(id);};
+function encProvoke(final){
+ var e=encCur;
+ if(final||encAnger>=1){startBattle(btEnemyFromEnc());return;}
+ encAnger++;
+ document.getElementById("encBox").textContent="* 你出言不逊。"+e.name+" 的脸色沉了下来……再这样下去，它可要动手了。";
+ document.getElementById("encBubble").textContent=e.name==="辛追夫人"?"……你再说一遍？":"你、你说什么？！";
+ renderEncCmds();
+}
+function btEnemyFromEnc(){
+ var e=encCur;
+ if(e.name==="辛追夫人")return {name:"辛追夫人",art:e.art,special:true,idx:null,cat:"meat",taste:"甘",
+   maxhp:40,atk:4,def:6,maxAnger:5,chain:["道歉","夸藕片汤","安抚"],
+   hint:"先道歉，再夸她的藕片汤，最后安抚。夫人吃软不吃硬。",
+   flavor:"轪侯夫人，家宴的主人。威严里带着慈爱。"};
+ var act=ACT_CHAINS[e.ingName]||CAT_ACT[e.cat]||CAT_ACT.veg;
+ return {name:e.ingName,art:e.art,special:false,idx:e.idx,cat:e.cat,taste:e.taste,
+   maxhp:24,atk:3,def:2,maxAnger:3,chain:act.steps.slice(),hint:act.hint,flavor:act.flavor};
+}
+renderEncCmds=function(){
+ var c=document.getElementById("encCmds");c.innerHTML="";
+ var e=encCur,isFightable=!!(e.isIng||e.name==="辛追夫人");
+ var cmds=[["查看",function(){encSay(e.look,"慢慢看，不急。");}],
+   ["交谈",function(){encSay(e.talk,"问得好。");}],
+   ["品尝",function(){encSay(e.taste,"趁热。");}]];
+ if(isFightable){
+   if(encAnger>0){
+     cmds.push(["道歉",function(){encAnger=0;
+       encSay("你认真道了歉。"+e.name+" 的脸色缓和下来：「这还差不多，君幸食。」","知错就好。");}]);
+     cmds.push([e.name==="辛追夫人"?"再质疑夫人":"继续嘲笑",function(){encProvoke(true);}]);
+   }else{
+     cmds.push(["夸奖",function(){encSay("你真心夸了它一句。"+e.name+" 开心得直冒热气：「君幸食，君幸食！」","会说话，多说点！");}]);
+     cmds.push([e.name==="辛追夫人"?"质疑夫人手艺":"说它难吃",function(){encProvoke(false);}]);
+     if(e.isIng)cmds.push(["抢夺",function(){encProvoke(true);}]);
+   }
+ }
+ if(!e.noPanel)cmds.push(["看资料",function(){closeEnc();openPanel(e.panel||"history");}]);
+ cmds.push([encStep>=2?"告别":"离开",function(){closeEnc();}]);
+ cmds.forEach(function(cmd){var b=document.createElement("button");
+   b.innerHTML='<span class="heart">♥</span>'+cmd[0];
+   b.onclick=function(){blip(660,.07);cmd[1]();};c.appendChild(b);});
+};
+/* 灶房小游戏双入口：3D剑气版 / 原版躲刀 */
+renderGame=function(mode){
+ completeTask("game");G.playing=false;
+ var tabs='<div class="gctl"><button class="chip'+(mode!=="orig"?" on":"")+'" id="gTab3d">3D剑气版</button>'
+  +'<button class="chip'+(mode==="orig"?" on":"")+'" id="gTabOrig">原版躲刀</button></div>';
+ if(mode==="orig"){
+  openPanelHTML('<h2>灶房小游戏 · 食材冲锋（原版躲刀）</h2>'
+   +'<p class="lede">你扮一样食材，在案板上左右躲开厨师的刀。红色预警线出现后刀才落下——<b>没有回血</b>，剩余百分比就是你的成绩。两档难度：最高 / 绝境。撑满 25 秒或被切完，结算回场景。</p>'
+   +tabs
+   +'<div id="gameWrap"><div class="gctl"><span>选食材：</span>'
+   +["鲫鱼","藕","冬葵"].map(function(n){return '<button class="chip'+(G.ing===n?" on":"")+'" data-ging="'+n+'">'+n+'</button>';}).join("")
+   +'<span>难度：</span>'
+   +["最高","绝境"].map(function(n){return '<button class="chip'+(G.diff===n?" on":"")+'" data-gdiff="'+n+'">'+n+'</button>';}).join("")
+   +'<button class="btn gold" id="gameStart">开始冲锋</button></div>'
+   +'<div id="hpBar"><div id="hpFill"></div></div>'
+   +'<div id="gameInfo" style="font-size:14px;margin-bottom:6px">剩余 100% · 用 ← → / A D 或拖动移动</div>'
+   +'<canvas id="gameCanvas" width="720" height="440"></canvas>'
+   +'<div class="gctl"><button class="btn" id="gLeft">◀ 左躲</button><button class="btn" id="gRight">右躲 ▶</button>'
+   +'<button class="btn ghost" onclick="closePanel()">回场景</button></div></div>');
+  document.querySelectorAll("[data-ging]").forEach(function(b){b.addEventListener("click",function(){G.ing=b.getAttribute("data-ging");renderGame("orig");});});
+  document.querySelectorAll("[data-gdiff]").forEach(function(b){b.addEventListener("click",function(){G.diff=b.getAttribute("data-gdiff");renderGame("orig");});});
+  document.getElementById("gameStart").addEventListener("click",startGame);
+  holdGame("gLeft","arrowleft");holdGame("gRight","arrowright");
+  var cv=document.getElementById("gameCanvas");
+  cv.addEventListener("pointermove",function(ev){if(!G.playing)return;
+    var r=cv.getBoundingClientRect();G.x=(ev.clientX-r.left)/r.width*720;});
+  drawGame();
+ }else{
+  openPanelHTML('<h2>灶房小游戏 · 君幸食食材冲锋</h2>'
+   +'<p class="lede">3D剑气飞溅版：你扮一样食材往前冲，躲开狸猫厨师的刀。<b>没有回血</b>，剩余百分比就是成绩。最高 / 绝境两档。</p>'
+   +tabs
+   +'<iframe src="game.html" title="君幸食 · 食材冲锋" style="width:100%;height:min(72vh,640px);border:3px solid var(--navy);border-radius:14px;background:#160b0d" allowfullscreen></iframe>'
+   +'<div class="gctl"><a class="btn gold" href="game.html" target="_blank" rel="noopener">全屏打开游戏</a>'
+   +'<button class="btn ghost" onclick="closePanel()">回场景</button></div>');
+ }
+ document.getElementById("gTab3d").addEventListener("click",function(){renderGame("3d");});
+ document.getElementById("gTabOrig").addEventListener("click",function(){renderGame("orig");});
+};
+window.__BT={get B(){return B;},startBattle:startBattle,btClose:btClose,btEnd:btEnd,btDoAct:btDoAct,
+ btFightHit:btFightHit,btEnemyTurn:btEnemyTurn,btDeath:btDeath,encProvoke:encProvoke,renderGame:renderGame};
+
 /* 开场对话：须在交谈系统全部定义后启动 */
 startDialog("intro");
 </script>
