@@ -1134,9 +1134,12 @@ var BT_CSS="#battle{position:fixed;inset:0;z-index:60;background:#000;color:#fff
 +"#btHp{margin-top:10px;font-size:15px;letter-spacing:1px}#btHpBar{display:inline-block;width:130px;height:16px;background:#5a0d0d;vertical-align:middle;margin:0 8px;border:2px solid #fff}"
 +"#btHpFill{height:100%;background:#ffd94d}#btTiming{position:relative;width:min(560px,90vw);height:34px;border:3px solid #fff;margin-top:10px;display:none;background:linear-gradient(90deg,#333 0 38%,#ffd94d 47% 53%,#333 62%)}"
 +"#btMarker{position:absolute;top:0;width:6px;height:100%;background:#e33;left:0}"
-+"#btPad{display:none;margin-top:10px;touch-action:none}"
-+"#btPad .padGrid{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:6px;justify-content:center}"
-+"#btPad button{background:#000;color:#fff;border:3px solid #fff;font-size:24px;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none;padding:0}"
++"#btPad{display:block;margin-top:8px;touch-action:none;position:relative;z-index:4;flex:none}"
++"#btPad .btCtl{display:flex;align-items:center;justify-content:center;gap:20px}"
++"#btJoy{width:128px;height:128px;flex:none;border:3px solid #f7941d;border-radius:50%;background:rgba(255,255,255,.07);position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"
++"#btJoyKnob{width:56px;height:56px;border-radius:50%;background:#e33;border:3px solid #fff;position:absolute;left:50%;top:50%;margin:-28px 0 0 -28px;pointer-events:none}"
++"#btPad .padGrid{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:5px;justify-content:center}"
++"#btPad button{background:#111;color:#fff;border:3px solid #f7941d;border-radius:14px;font-size:28px;font-family:inherit;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:0;cursor:pointer}"
 +"#btPad button:active,#btPad button.on{background:#f7941d;color:#000}"
 +"#btPadHint{text-align:center;font-size:12.5px;color:#ccc;margin-top:6px}"
 +"#btClose{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));background:#000;color:#fff;border:3px solid #fff;width:48px;height:48px;font-size:20px;font-family:inherit;cursor:pointer;z-index:3;touch-action:manipulation}"
@@ -1145,17 +1148,17 @@ var BT_CSS="#battle{position:fixed;inset:0;z-index:60;background:#000;color:#fff
 +"#btHpFill{transition:width .25s}"
 +"#btRotate{display:none;text-align:center;font-size:12.5px;color:#ffd94d;margin-top:4px}"
 +"@media(pointer:coarse) and (orientation:portrait){#btRotate.on{display:block}}"
-+"@media(pointer:coarse),(max-width:860px){#btPad.on{display:block}}"
-+"@media(max-width:640px){#btBubble{position:static;margin:8px auto 0}#btArt img{width:96px;height:96px}#btText{min-height:52px;font-size:14.5px}#battle{justify-content:flex-start;overflow-y:auto;padding-top:8px}}";
++"@media(min-width:861px) and (pointer:fine){#btPad button{font-size:20px}}"
++"@media(max-width:640px){#btStage{margin-bottom:2px}#btBubble{position:static;margin:4px auto 0;padding:4px 8px;font-size:13px;max-width:92vw}#btArt img{width:64px;height:64px}#btName{font-size:15px;margin-top:2px}#btText{min-height:40px;font-size:14px;margin-top:6px;padding:6px 10px}#btCmds{margin-top:6px;gap:6px}#btCmds button{padding:8px 14px;min-height:44px;font-size:15px}#btHp{margin-top:4px}#battle{justify-content:flex-start;overflow-y:auto;padding-top:6px}}";
 (function(){var st=document.createElement("style");st.textContent=BT_CSS;document.head.appendChild(st);
  var d=document.createElement("div");d.id="battle";d.setAttribute("role","dialog");d.setAttribute("aria-label","战斗");
  d.innerHTML='<button id="btClose" aria-label="离开战斗">✕</button><div id="btFlash"></div><div id="btStage"><div id="btArt"></div><div id="btBubble"></div><div id="btName"></div></div>'
  +'<canvas id="btBox" width="560" height="240"></canvas>'
- +'<div id="btPad"><div class="padGrid">'
- +'<span></span><button data-dir="arrowup" aria-label="上">▲</button><span></span>'
- +'<button data-dir="arrowleft" aria-label="左">◀</button><span></span><button data-dir="arrowright" aria-label="右">▶</button>'
- +'<span></span><button data-dir="arrowdown" aria-label="下">▼</button><span></span></div>'
- +'<div id="btPadHint">按住方向键移动灵魂 · 也可直接在战斗框里拖动</div><div id="btRotate">横屏玩战斗框更宽敞</div></div>'
+ +'<div id="btPad"><div class="btCtl"><div id="btJoy" aria-label="移动摇杆"><div id="btJoyKnob"></div></div><div class="padGrid">'
+ +'<span></span><button type="button" data-dir="arrowup" aria-label="上">▲</button><span></span>'
+ +'<button type="button" data-dir="arrowleft" aria-label="左">◀</button><span></span><button type="button" data-dir="arrowright" aria-label="右">▶</button>'
+ +'<span></span><button type="button" data-dir="arrowdown" aria-label="下">▼</button><span></span></div></div>'
+ +'<div id="btPadHint">拖动摇杆移动灵魂 · 也可按住方向键</div><div id="btRotate">横屏玩战斗框更宽敞</div></div>'
  +'<div id="btTiming"><div id="btMarker"></div></div>'
  +'<div id="btText"></div><div id="btCmds"></div>'
  +'<div id="btHp">狸猫管家 LV 1<span id="btHpBar"><div id="btHpFill"></div></span><span id="btHpNum"></span></div>';
@@ -1201,7 +1204,7 @@ function startBattle(enemy){
  closeEnc();
  B={e:enemy,turn:1,phase:"menu",php:20,pmax:20,bullets:[],soul:{x:280,y:120,vx:0,vy:0,lane:1,shield:"up"},
     keys:{},invuln:0,raf:0,last:0,dodgeT:0,spawnT:0,pattern:0,items:[{n:"君幸食饭团",heal:8,c:2},{n:"耳杯茶",heal:5,c:2}],
-    hints:{},actIdx:0,dense:1,over:false,mode:"red",moving:false,fightPos:0,fightDir:1,pointer:null,dragDX:0,dragDY:0,laneAcc:0};
+    hints:{},actIdx:0,dense:1,over:false,mode:"red",moving:false,fightPos:0,fightDir:1,pointer:null,joy:{x:0,y:0}};
  enemy.hp=enemy.maxhp;enemy.anger=enemy.maxAnger;
  S.panel="battle";S.keys={};S.path=[];S.pending=null;
  btEl("btArt").innerHTML=enemy.art;
@@ -1224,7 +1227,7 @@ function btBtn(label,fn,cls,dis){var b=document.createElement("button");b.textCo
  if(cls)b.className=cls;if(dis)b.disabled=true;
  b.onclick=function(){blip(660,.06);fn();};return b;}
 function btMenu(){
- if(!B||B.over)return;B.phase="menu";btPadShow(false);btUpdate();btDraw();
+ if(!B||B.over)return;B.phase="menu";btPadShow(true);btUpdate();btDraw();
  var c=btEl("btCmds");c.innerHTML="";
  c.appendChild(btBtn("⚔ 战斗",btFightStart));
  c.appendChild(btBtn("💬 行动",btActMenu));
@@ -1392,40 +1395,39 @@ function btMoveSoul(dt){
  var s=B.soul,k=B.keys,sp=238,ox=s.x,oy=s.y;
  var ix=(k.arrowright||k.d?1:0)-(k.arrowleft||k.a?1:0);
  var iy=(k.arrowdown||k.s?1:0)-(k.arrowup||k.w?1:0);
- var dx=B.dragDX||0,dy=B.dragDY||0;B.dragDX=0;B.dragDY=0;
+ var jx=B.joy?B.joy.x:0,jy=B.joy?B.joy.y:0;
  if(B.mode==="green"){
-   if(ix<0)s.shield="left";else if(ix>0)s.shield="right";
+   if(Math.hypot(jx,jy)>.35){
+     if(Math.abs(jx)>=Math.abs(jy))s.shield=jx>0?"right":"left";
+     else s.shield=jy>0?"down":"up";}
+   else if(ix<0)s.shield="left";else if(ix>0)s.shield="right";
    else if(iy<0)s.shield="up";else if(iy>0)s.shield="down";
-   else if(Math.abs(dx)+Math.abs(dy)>4){
-     if(Math.abs(dx)>=Math.abs(dy))s.shield=dx>0?"right":"left";
-     else s.shield=dy>0?"down":"up";}
    s.x=280;s.y=120;B.moving=false;return;}
  if(B.mode==="blue"){
-   s.x+=ix*sp*dt+dx;
+   s.x+=(ix+jx)*sp*dt;
    var grounded=s.y>=221.5;
-   if(grounded&&iy<0)s.vy=-430;
-   if(grounded&&dy<-16)s.vy=-430; /* 上滑跳跃 */
-   var grav=(iy<0&&s.vy<0)?430:980; /* 按住上键跳更高 */
+   if(grounded&&(iy<0||jy<-.55))s.vy=-430;
+   var grav=((iy<0||jy<-.55)&&s.vy<0)?430:980; /* 按住上键跳更高 */
    s.vy+=grav*dt;s.y+=s.vy*dt;
    if(s.y>=222){s.y=222;s.vy=0;}
    s.x=Math.max(14,Math.min(546,s.x));s.y=Math.max(14,s.y);
  }else if(B.mode==="purple"){
-   B.laneAcc=(B.laneAcc||0)+dy;
    var step=0;
-   if(iy!==0&&!B.laneCd)step=iy;
-   else if(Math.abs(B.laneAcc)>30)step=B.laneAcc>0?1:-1;
-   if(step){s.lane=Math.max(0,Math.min(2,s.lane+step));B.laneCd=true;B.laneAcc=0;
+   if(!B.laneCd){if(iy!==0)step=iy;else if(jy>.55)step=1;else if(jy<-.55)step=-1;}
+   if(step){s.lane=Math.max(0,Math.min(2,s.lane+step));B.laneCd=true;
      setTimeout(function(){if(B)B.laneCd=false;},180);}
-   s.x+=ix*sp*dt+dx;s.x=Math.max(14,Math.min(546,s.x));
+   s.x+=(ix+jx)*sp*dt;s.x=Math.max(14,Math.min(546,s.x));
    s.y=60+s.lane*60;
  }else{
-   var m=Math.hypot(ix,iy)||1;
-   s.x+=ix/m*sp*dt+dx;s.y+=iy/m*sp*dt+dy;
+   var vx=ix+jx,vy=iy+jy,vm=Math.hypot(vx,vy);
+   if(vm>1){vx/=vm;vy/=vm;}
+   s.x+=vx*sp*dt;s.y+=vy*sp*dt;
    s.x=Math.max(14,Math.min(546,s.x));s.y=Math.max(14,Math.min(226,s.y));}
  B.moving=Math.hypot(s.x-ox,s.y-oy)>0.4;
 }
 function btPadShow(on){var el=btEl("btPad");if(el)el.className=on?"on":"";var rt=btEl("btRotate");if(rt)rt.className=on?"on":"";
- if(!on&&B){["arrowup","arrowdown","arrowleft","arrowright"].forEach(function(k){B.keys[k]=false;});
+ if(!on&&B){if(window.__btPadClear)window.__btPadClear();
+  ["arrowup","arrowdown","arrowleft","arrowright"].forEach(function(k){B.keys[k]=false;});
   document.querySelectorAll("#btPad button.on").forEach(function(b){b.classList.remove("on");});}}
 function btDraw(){
  if(!B)return;var cv=btEl("btBox"),ctx=cv.getContext&&cv.getContext("2d");if(!ctx)return;
@@ -1496,50 +1498,62 @@ window.addEventListener("keydown",function(ev){
 },true);
 window.addEventListener("keyup",function(ev){if(B)B.keys[keyName(ev)]=false;},true);
 (function(){var cv=btEl("btBox");
- /* 相对拖动：战斗框内任意位置按下拖动，手指移动多少灵魂移动多少（1.2倍灵敏度），不用按住爱心 */
+ /* 战斗框不拖动（避免误触）：仅 FIGHT 时机条阶段点框确认；移动只靠方向键/键盘 */
  cv.addEventListener("pointerdown",function(ev){if(!B)return;ev.preventDefault();
-   if(B.phase==="fight"){btFightHit();return;}
-   B.pointer={id:ev.pointerId,x:ev.clientX,y:ev.clientY};
-   try{cv.setPointerCapture(ev.pointerId);}catch(e){}});
- cv.addEventListener("pointermove",function(ev){
-   if(!B||!B.pointer||ev.pointerId!==B.pointer.id)return;ev.preventDefault();
-   var r=cv.getBoundingClientRect(),sc=560/Math.max(1,r.width)*1.2;
-   B.dragDX=(B.dragDX||0)+(ev.clientX-B.pointer.x)*sc;
-   B.dragDY=(B.dragDY||0)+(ev.clientY-B.pointer.y)*(240/Math.max(1,r.height))*1.2;
-   B.pointer.x=ev.clientX;B.pointer.y=ev.clientY;});
- ["pointerup","pointercancel"].forEach(function(e){cv.addEventListener(e,function(ev){
-   if(B&&B.pointer&&ev.pointerId===B.pointer.id)B.pointer=null;});});
- /* 旧版触屏兜底（无 PointerEvent 时） */
- cv.addEventListener("touchstart",function(ev){ev.preventDefault();
-   if(!B||window.PointerEvent)return;var t=ev.changedTouches[0];
-   if(B.phase==="fight"){btFightHit();return;}
-   B.pointer={id:t.identifier,x:t.clientX,y:t.clientY};},{passive:false});
- cv.addEventListener("touchmove",function(ev){ev.preventDefault();
-   if(!B||window.PointerEvent||!B.pointer)return;var t=ev.changedTouches[0];
-   var r=cv.getBoundingClientRect();
-   B.dragDX=(B.dragDX||0)+(t.clientX-B.pointer.x)*(560/Math.max(1,r.width))*1.2;
-   B.dragDY=(B.dragDY||0)+(t.clientY-B.pointer.y)*(240/Math.max(1,r.height))*1.2;
-   B.pointer.x=t.clientX;B.pointer.y=t.clientY;},{passive:false});
- ["touchend","touchcancel"].forEach(function(e){cv.addEventListener(e,function(ev){
-   ev.preventDefault();if(B&&!window.PointerEvent)B.pointer=null;},{passive:false});});
- /* 虚拟十字键：按住移动（蓝心上=跳跃按住更高，绿心方向=举盾，紫心上下换线） */
+   if(B.phase==="fight")btFightHit();});
+ /* 虚拟方向键：常显大按键，按住移动；多指斜向、滑动切换相邻键 */
+ var padPtr={}; /* pointerId/touchId -> dir */
+ function padSync(){var dirs={};for(var id in padPtr)dirs[padPtr[id]]=true;
+   ["arrowup","arrowdown","arrowleft","arrowright"].forEach(function(d){
+     if(B)B.keys[d]=!!dirs[d];});
+   document.querySelectorAll("#btPad button[data-dir]").forEach(function(b){
+     b.classList.toggle("on",!!dirs[b.getAttribute("data-dir")]);});}
+ function padSet(id,dir){if(dir)padPtr[id]=dir;else delete padPtr[id];padSync();}
  document.querySelectorAll("#btPad button[data-dir]").forEach(function(b){
    var dir=b.getAttribute("data-dir");
-   function on(ev){ev.preventDefault();ev.stopPropagation();
-     if(B)B.keys[dir]=true;b.classList.add("on");
-     try{b.setPointerCapture(ev.pointerId);}catch(e){}}
-   function off(ev){if(ev)ev.preventDefault();
-     if(B)B.keys[dir]=false;b.classList.remove("on");}
-   b.addEventListener("pointerdown",on);
-   ["pointerup","pointercancel","pointerleave","contextmenu"].forEach(function(e){
-     b.addEventListener(e,off);});
-   b.addEventListener("touchstart",function(ev){ev.preventDefault();
-     if(B)B.keys[dir]=true;b.classList.add("on");},{passive:false});
-   ["touchend","touchcancel"].forEach(function(e){b.addEventListener(e,function(ev){
-     ev.preventDefault();off(null);},{passive:false});});
+   b.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();
+     padSet("p"+ev.pointerId,dir);});
+   b.addEventListener("pointerenter",function(ev){
+     if(ev.buttons>0&&padPtr["p"+ev.pointerId]!==undefined)padSet("p"+ev.pointerId,dir);});
+   b.addEventListener("pointerleave",function(ev){
+     if(padPtr["p"+ev.pointerId]===dir&&ev.buttons>0)padSet("p"+ev.pointerId,null);});
+   b.addEventListener("contextmenu",function(ev){ev.preventDefault();});
+   if(!window.PointerEvent){
+     b.addEventListener("touchstart",function(ev){ev.preventDefault();ev.stopPropagation();
+       for(var i=0;i<ev.changedTouches.length;i++)padSet("t"+ev.changedTouches[i].identifier,dir);},{passive:false});
+     ["touchend","touchcancel"].forEach(function(e){b.addEventListener(e,function(ev){
+       ev.preventDefault();
+       for(var i=0;i<ev.changedTouches.length;i++)padSet("t"+ev.changedTouches[i].identifier,null);},{passive:false});});}
  });
+ ["pointerup","pointercancel"].forEach(function(e){
+   window.addEventListener(e,function(ev){padSet("p"+ev.pointerId,null);});});
+ /* 虚拟摇杆（主操控）：按住拖动，模拟量方向+幅度，松手回中 */
+ var joyEl=btEl("btJoy"),knob=btEl("btJoyKnob"),joyId=null;
+ function joySet(cx,cy){var r=joyEl.getBoundingClientRect();
+   var dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),max=44;
+   var d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d;}
+   knob.style.transform="translate("+dx+"px,"+dy+"px)";
+   if(B)B.joy={x:dx/max,y:dy/max};}
+ function joyReset(){joyId=null;knob.style.transform="";
+   if(B)B.joy={x:0,y:0};}
+ joyEl.addEventListener("pointerdown",function(ev){ev.preventDefault();ev.stopPropagation();
+   joyId=ev.pointerId;try{joyEl.setPointerCapture(joyId);}catch(e){}
+   joySet(ev.clientX,ev.clientY);});
+ joyEl.addEventListener("pointermove",function(ev){
+   if(ev.pointerId!==joyId)return;ev.preventDefault();joySet(ev.clientX,ev.clientY);});
+ ["pointerup","pointercancel"].forEach(function(e){
+   joyEl.addEventListener(e,function(ev){if(ev.pointerId===joyId)joyReset();});});
+ if(!window.PointerEvent){
+   joyEl.addEventListener("touchstart",function(ev){ev.preventDefault();ev.stopPropagation();
+     var t=ev.changedTouches[0];joyId=t.identifier;joySet(t.clientX,t.clientY);},{passive:false});
+   joyEl.addEventListener("touchmove",function(ev){ev.preventDefault();
+     for(var i=0;i<ev.changedTouches.length;i++){var t=ev.changedTouches[i];
+       if(t.identifier===joyId)joySet(t.clientX,t.clientY);}},{passive:false});
+   ["touchend","touchcancel"].forEach(function(e){joyEl.addEventListener(e,function(ev){
+     ev.preventDefault();joyReset();},{passive:false});});}
+ window.__btPadClear=function(){padPtr={};padSync();joyReset();};
 btEl("btClose").addEventListener("click",function(){btClose();});
-document.addEventListener("visibilitychange",function(){if(document.hidden){if(B){B.keys={};B.pointer=null;}S.keys={};S.joy.x=0;S.joy.y=0;}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){if(B){B.keys={};B.pointer=null;if(window.__btPadClear)window.__btPadClear();}S.keys={};S.joy.x=0;S.joy.y=0;}});
 /* 图片懒加载/异步解码，不阻塞首屏与面板打开 */
 function lazyImgs(root){(root.querySelectorAll?root.querySelectorAll("img"):[]).forEach(function(im){if(!im.getAttribute("loading"))im.setAttribute("loading","lazy");im.setAttribute("decoding","async");});}
 lazyImgs(document);
