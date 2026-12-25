@@ -130,6 +130,32 @@ body{font-family:"Courier New","Noto Serif SC","Songti SC",monospace}
 .egg.found .tag{display:inline-block;margin-top:3px;background:#000;color:#ffd94d;border:2px solid #ffd94d;padding:2px 9px;font-size:12px}
 #musicBtn{background:transparent;border:1.5px solid var(--gold);color:#ffe9b8;padding:3px 12px;font-size:12.5px;font-family:inherit;cursor:pointer}
 .imgph{display:flex;align-items:center;justify-content:center;min-height:150px;background:#e8dcc0;color:#8a755a;border:2px dashed #c9a86a;border-radius:12px}.cap a{color:#2e7d74}.px{position:absolute;pointer-events:none;image-rendering:pixelated;opacity:.96}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.gal img{width:100%;height:150px;object-fit:cover;border-radius:10px;display:block}
+
+/* PIXEL-POLISH 像素细节：描边/投影/漆器黑红金配色统一 */
+#hud{background:linear-gradient(#1d3a52,#17324a);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.task,#zoneName,#zoomBtn,#musicBtn,#encBtn{box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+#viewport:after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 2px,transparent 2px 4px)}
+.prop .art{filter:drop-shadow(0 6px 3px rgba(23,50,74,.38))}
+.prop .tag{border:2px solid #17324a;box-shadow:2px 2px 0 rgba(23,50,74,.55);background:#fff8ea}
+.prop .bang{border-radius:0;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.prop.near .tag{background:#ffd94d}
+#player{filter:drop-shadow(0 5px 3px rgba(23,50,74,.42))}
+.egg{filter:drop-shadow(0 4px 2px rgba(23,50,74,.4))}
+#prompt,#hint{box-shadow:3px 3px 0 rgba(0,0,0,.4);border:2px solid #d9a441}
+#joy{box-shadow:3px 3px 0 rgba(23,50,74,.35);background:rgba(246,236,215,.68)}
+#joyKnob{box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+#dialog{box-shadow:0 0 0 4px #000,inset 0 0 0 2px #d9a441}
+#dlgFace{box-shadow:inset 0 0 0 2px #d9a441;background:radial-gradient(circle at 50% 32%,#3a2a1c,#111)}
+#dialog .btn,#dlgChoices button,#encCmds button{box-shadow:3px 3px 0 rgba(255,217,77,.35)}
+#dialog .btn:active,#dlgChoices button:active,#encCmds button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(255,217,77,.35)}
+#panel{border:4px solid #17324a;border-radius:0;box-shadow:0 0 0 3px #c0453a,0 0 0 6px #d9a441,10px 10px 0 rgba(0,0,0,.35)}
+.card,.detail,.vcard,.tl div,.imgph{border-radius:0;box-shadow:3px 3px 0 rgba(23,50,74,.18)}
+.chip,.btn,.dish{border-radius:0}
+.chip{box-shadow:2px 2px 0 rgba(23,50,74,.25)}
+#closeBtn{border-radius:0;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+#gameCanvas{border-radius:0;box-shadow:4px 4px 0 rgba(23,50,74,.3)}
+#panel img,#encArt img,#btArt img{image-rendering:auto}
+.saveLamp .tag,#saveLight .tag{box-shadow:2px 2px 0 rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -253,47 +279,69 @@ var WALLS=[
 function zoneAt(x,y){for(var i=0;i<ZONES.length;i++){var z=ZONES[i];
   if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return i;}return -1;}
 function svgCat(body,hat){return '<svg width="64" height="64" viewBox="0 0 64 64"><g class="bodyG">'
- +'<path d="M48 50 Q62 46 58 30" stroke="#8a6a45" stroke-width="5" fill="none" stroke-linecap="round"/>'
- +'<ellipse cx="32" cy="42" rx="17" ry="15" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
- +'<ellipse cx="32" cy="46" rx="9" ry="8" fill="#f6ecd7"/>'
+ +'<ellipse cx="32" cy="59" rx="17" ry="4" fill="rgba(23,50,74,.28)"/>'
+ +'<path d="M47 52 Q63 48 59 28" stroke="'+body+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+ +'<path d="M56 38 l5 2 M59 30 l4 3" stroke="#17324a" stroke-width="2.4" stroke-linecap="round"/>'
+ +'<ellipse cx="32" cy="43" rx="17" ry="15" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
+ +'<path d="M19 38 q4 3 3 8 M45 38 q-4 3-3 8" stroke="rgba(23,50,74,.45)" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="32" cy="47" rx="9" ry="8" fill="#f6ecd7"/>'
+ +'<ellipse cx="23" cy="57" rx="5" ry="3" fill="'+body+'" stroke="#17324a" stroke-width="1.6"/>'
+ +'<ellipse cx="41" cy="57" rx="5" ry="3" fill="'+body+'" stroke="#17324a" stroke-width="1.6"/>'
+ +'<path d="M21 14 L17 2 L30 8 Z" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
+ +'<path d="M43 14 L47 2 L34 8 Z" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
+ +'<path d="M22 11 L20 5 L27 8 Z" fill="#e8a0a0"/><path d="M42 11 L44 5 L37 8 Z" fill="#e8a0a0"/>'
  +'<circle cx="32" cy="22" r="15" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
- +'<path d="M21 13 L18 3 L29 8 Z" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
- +'<path d="M43 13 L46 3 L35 8 Z" fill="'+body+'" stroke="#17324a" stroke-width="2"/>'
- +'<circle cx="27" cy="21" r="2.2" fill="#17324a"/><circle cx="37" cy="21" r="2.2" fill="#17324a"/>'
- +'<path d="M30 27 Q32 29 34 27" stroke="#17324a" stroke-width="1.8" fill="none"/>'
+ +'<path d="M27 9 v5 M32 8 v5 M37 9 v5" stroke="rgba(23,50,74,.5)" stroke-width="2.2" stroke-linecap="round"/>'
+ +'<ellipse cx="32" cy="28" rx="7" ry="5" fill="#f6ecd7"/>'
+ +'<circle cx="26" cy="21" r="2.4" fill="#17324a"/><circle cx="38" cy="21" r="2.4" fill="#17324a"/>'
+ +'<circle cx="26.8" cy="20.2" r=".9" fill="#fff"/><circle cx="38.8" cy="20.2" r=".9" fill="#fff"/>'
+ +'<path d="M30.5 25.5 h3 l-1.5 2 Z" fill="#c0453a"/>'
+ +'<path d="M32 27.5 q0 2-2.5 2 M32 27.5 q0 2 2.5 2" stroke="#17324a" stroke-width="1.6" fill="none"/>'
+ +'<path d="M14 24 l7 1.5 M14 29 l7-1 M50 24 l-7 1.5 M50 29 l-7-1" stroke="rgba(23,50,74,.55)" stroke-width="1.5" stroke-linecap="round"/>'
+ +'<path d="M22 35 q10 5 20 0 l0 4 q-10 5-20 0 Z" fill="#c0453a" stroke="#17324a" stroke-width="1.4"/>'
+ +'<circle cx="32" cy="41" r="3" fill="#ffd94d" stroke="#17324a" stroke-width="1.3"/>'
  +(hat||'')+'</g></svg>'}
+
 function svgPerson(robe,hat){return '<svg width="60" height="72" viewBox="0 0 60 72">'
- +'<path d="M14 70 L20 34 L40 34 L46 70 Z" fill="'+robe+'" stroke="#17324a" stroke-width="2"/>'
- +'<path d="M20 34 L30 50 L40 34" fill="none" stroke="#f6ecd7" stroke-width="3"/>'
- +'<circle cx="30" cy="20" r="13" fill="#f2c99a" stroke="#17324a" stroke-width="2"/>'+hat
- +'<circle cx="25" cy="20" r="1.9" fill="#17324a"/><circle cx="35" cy="20" r="1.9" fill="#17324a"/>'
- +'<path d="M27 26 Q30 28 33 26" stroke="#17324a" stroke-width="1.8" fill="none"/></svg>'}
+ +'<ellipse cx="30" cy="69" rx="16" ry="3.6" fill="rgba(23,50,74,.28)"/>'
+ +'<path d="M13 70 L19 33 L41 33 L47 70 Z" fill="'+robe+'" stroke="#17324a" stroke-width="2"/>'
+ +'<path d="M41 33 L47 70 L38 70 L35 36 Z" fill="rgba(23,50,74,.16)"/>'
+ +'<path d="M19 33 L30 51 L41 33 L37 33 L30 45 L23 33 Z" fill="#f6ecd7" stroke="#17324a" stroke-width="1.3"/>'
+ +'<path d="M16 52 h28" stroke="#d9a441" stroke-width="4"/>'
+ +'<rect x="27" y="49.5" width="6" height="5" fill="#c0453a" stroke="#17324a" stroke-width="1.2"/>'
+ +'<path d="M18 40 q-6 8-4 16 l6 1 q0-8 3-13 Z" fill="'+robe+'" stroke="#17324a" stroke-width="1.8"/>'
+ +'<path d="M42 40 q6 8 4 16 l-6 1 q0-8-3-13 Z" fill="'+robe+'" stroke="#17324a" stroke-width="1.8"/>'
+ +'<circle cx="16" cy="58" r="3.2" fill="#f2c99a" stroke="#17324a" stroke-width="1.4"/>'
+ +'<circle cx="44" cy="58" r="3.2" fill="#f2c99a" stroke="#17324a" stroke-width="1.4"/>'
+ +'<path d="M20 63 q3 3 6 0 M34 63 q3 3 6 0" stroke="rgba(192,69,58,.65)" stroke-width="2" fill="none"/>'
+ +'<ellipse cx="22" cy="70" rx="5" ry="2.4" fill="#2b2118"/><ellipse cx="38" cy="70" rx="5" ry="2.4" fill="#2b2118"/>'
+ +'<circle cx="30" cy="20" r="13" fill="#f2c99a" stroke="#17324a" stroke-width="2"/>'
+ +'<path d="M17 19 a13 13 0 0 1 26 0 l0-3 a13 11 0 0 0-26 0 Z" fill="#2b2118"/>'+hat
+ +'<circle cx="25" cy="21" r="1.9" fill="#17324a"/><circle cx="35" cy="21" r="1.9" fill="#17324a"/>'
+ +'<circle cx="25.7" cy="20.3" r=".7" fill="#fff"/><circle cx="35.7" cy="20.3" r=".7" fill="#fff"/>'
+ +'<circle cx="21" cy="25" r="2.6" fill="rgba(217,108,79,.5)"/><circle cx="39" cy="25" r="2.6" fill="rgba(217,108,79,.5)"/>'
+ +'<path d="M27 27 Q30 29 33 27" stroke="#17324a" stroke-width="1.8" fill="none"/></svg>'}
+
 var ART={
- basin:'<svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="#2e7d74" stroke="#17324a" stroke-width="2.5"/><circle cx="52" cy="52" r="33" fill="#a8d8d2"/><path d="M34 46 q9-7 18 0 q9 7 18 0 M34 60 q9-7 18 0 q9 7 18 0" stroke="#2e7d74" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
- stove:'<svg width="128" height="104" viewBox="0 0 128 104"><rect x="8" y="10" width="112" height="84" rx="6" fill="#c98a5a" stroke="#17324a" stroke-width="2.5"/><circle cx="46" cy="52" r="26" fill="#17324a"/><circle cx="46" cy="52" r="19" fill="#d96c4f"/><circle cx="92" cy="52" r="17" fill="#17324a"/><circle cx="92" cy="52" r="11" fill="#d9a441"/><path d="M40 22 q4-8 0-13 M56 22 q4-8 0-13" stroke="#2e7d74" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
- table:'<svg width="230" height="104" viewBox="0 0 230 104"><rect x="6" y="18" width="218" height="68" rx="6" fill="#8a5a3c" stroke="#17324a" stroke-width="2.5"/>'
-  +'<circle cx="48" cy="52" r="24" fill="#c0453a" stroke="#17324a" stroke-width="2"/><circle cx="48" cy="52" r="14" fill="#f4d98c"/>'
-  +'<circle cx="115" cy="52" r="24" fill="#17324a"/><circle cx="115" cy="52" r="14" fill="#7fa98c"/>'
-  +'<circle cx="182" cy="52" r="24" fill="#c0453a" stroke="#17324a" stroke-width="2"/><circle cx="182" cy="52" r="14" fill="#d96c4f"/>'
-  +'<path d="M80 34 l14 12 M148 34 l14 12" stroke="#f6ecd7" stroke-width="3" stroke-linecap="round"/></svg>',
- screen:'<svg width="150" height="104" viewBox="0 0 150 104"><rect x="8" y="8" width="134" height="88" rx="6" fill="#17324a"/><rect x="17" y="17" width="116" height="70" fill="#f6ecd7"/><circle cx="75" cy="52" r="20" fill="#c0453a"/><path d="M68 41 L90 52 L68 63 Z" fill="#f6ecd7"/></svg>',
- ding:'<svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="40" fill="#2b2118" stroke="#17324a" stroke-width="2.5"/><circle cx="52" cy="52" r="29" fill="#d9c9a3"/><path d="M30 46 q11-8 22 0 q11 8 22 0 M30 60 q11-8 22 0 q11 8 22 0" stroke="#c0453a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="24" r="7" fill="#c0453a"/><circle cx="88" cy="24" r="7" fill="#c0453a"/></svg>',
- plate:'<svg width="116" height="116" viewBox="0 0 116 116"><circle cx="58" cy="58" r="52" fill="#2b2118"/><circle cx="58" cy="58" r="43" fill="#c0453a"/><circle cx="58" cy="58" r="30" fill="#f6ecd7"/><text x="58" y="65" text-anchor="middle" font-size="17" font-weight="700" fill="#17324a">君幸食</text></svg>',
- erbei:'<svg width="140" height="84" viewBox="0 0 140 84"><ellipse cx="36" cy="42" rx="30" ry="22" fill="#2b2118"/><ellipse cx="36" cy="42" rx="21" ry="14" fill="#c0453a"/><ellipse cx="104" cy="42" rx="30" ry="22" fill="#2b2118"/><ellipse cx="104" cy="42" rx="21" ry="14" fill="#d9a441"/><text x="36" y="47" text-anchor="middle" font-size="12" fill="#f6ecd7">君幸酒</text></svg>',
- jian:'<svg width="150" height="104" viewBox="0 0 150 104">'+[0,1,2,3,4,5].map(function(i){return '<rect x="'+(12+i*21)+'" y="8" width="16" height="88" rx="3" fill="#e3c98f" stroke="#17324a" stroke-width="1.6"/><text x="'+(20+i*21)+'" y="36" text-anchor="middle" font-size="13" fill="#17324a">'+("遣册竹简家宴"[i])+'</text>';}).join('')+'</svg>',
- portrait:'<svg width="104" height="124" viewBox="0 0 104 124"><rect x="8" y="6" width="88" height="112" rx="4" fill="#f6ecd7" stroke="#17324a" stroke-width="3"/><circle cx="52" cy="42" r="17" fill="#f2c99a" stroke="#17324a" stroke-width="2"/><path d="M34 36 Q52 12 70 36 L70 26 Q52 6 34 26 Z" fill="#2b2118"/><path d="M28 112 L38 66 L66 66 L76 112 Z" fill="#c0453a" stroke="#17324a" stroke-width="2"/><path d="M38 66 L52 84 L66 66" fill="none" stroke="#f6ecd7" stroke-width="3"/></svg>',
- ingTable:'<svg width="180" height="100" viewBox="0 0 180 100"><rect x="6" y="16" width="168" height="68" rx="6" fill="#a8763e" stroke="#17324a" stroke-width="2.5"/>'
-  +'<circle cx="44" cy="50" r="22" fill="#d9c9a3" stroke="#17324a" stroke-width="2"/><circle cx="36" cy="44" r="8" fill="#d96c4f"/><circle cx="54" cy="56" r="8" fill="#d9a441"/>'
-  +'<path d="M84 50 q24-16 48 0 q-24 14-48 0" fill="#6e9bb8" stroke="#17324a" stroke-width="2"/><circle cx="120" cy="46" r="3" fill="#17324a"/>'
-  +'<path d="M148 62 q2-20 12-26 M158 62 q8-16 18-18" stroke="#2e7d74" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'};
+ basin:'<svg width="104" height="104" viewBox="0 0 104 104"><ellipse cx="52" cy="94" rx="40" ry="7" fill="rgba(23,50,74,.25)"/><circle cx="52" cy="52" r="44" fill="#2e7d74" stroke="#17324a" stroke-width="2.5"/><circle cx="52" cy="52" r="44" fill="none" stroke="#d9a441" stroke-width="2" stroke-dasharray="5 7"/><circle cx="52" cy="52" r="34" fill="#a8d8d2"/><circle cx="52" cy="52" r="34" fill="none" stroke="#f6ecd7" stroke-width="2"/><path d="M32 44 q10-8 20 0 q10 8 20 0 M32 58 q10-8 20 0 q10 8 20 0 M40 70 q6-5 12 0 q6 5 12 0" stroke="#2e7d74" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="36" rx="11" ry="5" fill="rgba(255,255,255,.55)" transform="rotate(-24 38 36)"/><circle cx="66" cy="66" r="2.6" fill="#fff"/><circle cx="44" cy="74" r="2" fill="#fff"/></svg>',
+ stove:'<svg width="128" height="104" viewBox="0 0 128 104"><ellipse cx="64" cy="97" rx="56" ry="6" fill="rgba(23,50,74,.25)"/><rect x="8" y="10" width="112" height="84" rx="6" fill="#c98a5a" stroke="#17324a" stroke-width="2.5"/><path d="M8 31 h112 M8 52 h112 M8 73 h112 M36 10 v21 M70 10 v21 M100 10 v21 M22 31 v21 M56 31 v21 M88 31 v21 M36 52 v21 M100 52 v21 M56 73 v21 M88 73 v21" stroke="rgba(90,52,35,.5)" stroke-width="2"/><rect x="8" y="10" width="112" height="9" fill="rgba(255,240,200,.4)"/><circle cx="46" cy="52" r="26" fill="#17324a"/><circle cx="46" cy="52" r="20" fill="#8a3b2a"/><path d="M34 60 q4-14 12-18 q2 8 6 10 q5-6 4-12 q9 8 6 20 q-14 7-28 0Z" fill="#f28c3c"/><path d="M40 60 q3-8 7-10 q4 5 3 10 q-5 3-10 0Z" fill="#ffd94d"/><circle cx="92" cy="52" r="17" fill="#17324a"/><circle cx="92" cy="52" r="12" fill="#d9a441"/><circle cx="92" cy="52" r="12" fill="none" stroke="#f6ecd7" stroke-width="2" stroke-dasharray="4 5"/><path d="M86 58 q6-12 12 0 q-6 4-12 0Z" fill="#f28c3c"/><path d="M38 20 q5-9 0-15 M54 20 q5-9 0-15 M88 28 q4-7 0-12" stroke="rgba(46,125,116,.75)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ table:'<svg width="230" height="104" viewBox="0 0 230 104"><ellipse cx="115" cy="95" rx="106" ry="7" fill="rgba(23,50,74,.25)"/><rect x="6" y="18" width="218" height="68" rx="6" fill="#8a5a3c" stroke="#17324a" stroke-width="2.5"/><path d="M10 34 q50-6 105 0 q55 6 105 0 M10 70 q55 6 105 0 q50-6 105 0" stroke="rgba(60,36,20,.45)" stroke-width="2.4" fill="none"/><rect x="6" y="18" width="218" height="8" fill="rgba(255,240,200,.35)"/><circle cx="48" cy="52" r="25" fill="#2b2118"/><circle cx="48" cy="52" r="21" fill="#c0453a"/><circle cx="48" cy="52" r="21" fill="none" stroke="#ffd94d" stroke-width="1.8" stroke-dasharray="4 5"/><circle cx="48" cy="52" r="13" fill="#f4d98c"/><circle cx="42" cy="47" r="3" fill="#d96c4f"/><circle cx="54" cy="55" r="3" fill="#7fa98c"/><circle cx="115" cy="52" r="25" fill="#2b2118"/><circle cx="115" cy="52" r="21" fill="#17324a"/><circle cx="115" cy="52" r="13" fill="#7fa98c"/><path d="M106 52 q9-8 18 0 q-9 7-18 0Z" fill="#a8c8a0"/><circle cx="182" cy="52" r="25" fill="#2b2118"/><circle cx="182" cy="52" r="21" fill="#c0453a"/><circle cx="182" cy="52" r="21" fill="none" stroke="#ffd94d" stroke-width="1.8" stroke-dasharray="4 5"/><circle cx="182" cy="52" r="13" fill="#d96c4f"/><path d="M174 46 l16 12 M190 46 l-16 12" stroke="#f6ecd7" stroke-width="2.6" stroke-linecap="round"/><path d="M78 32 l16 14 M150 32 l16 14" stroke="#f6ecd7" stroke-width="3" stroke-linecap="round"/><path d="M78 38 l16 14 M150 38 l16 14" stroke="#d9c9a3" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ screen:'<svg width="150" height="104" viewBox="0 0 150 104"><ellipse cx="75" cy="98" rx="66" ry="5" fill="rgba(23,50,74,.25)"/><rect x="8" y="8" width="134" height="88" rx="6" fill="#2b2118"/><rect x="8" y="8" width="134" height="88" rx="6" fill="none" stroke="#d9a441" stroke-width="2.4"/><rect x="17" y="17" width="116" height="70" fill="#f6ecd7"/><path d="M17 30 q14-9 29 0 q14 9 29 0 q14-9 29 0 q14 9 29 0 M17 76 q14-9 29 0 q14 9 29 0 q14-9 29 0 q14 9 29 0" stroke="rgba(192,69,58,.4)" stroke-width="2.4" fill="none"/><circle cx="75" cy="52" r="21" fill="#c0453a" stroke="#2b2118" stroke-width="2.4"/><circle cx="75" cy="52" r="21" fill="none" stroke="#ffd94d" stroke-width="1.8" stroke-dasharray="4 5"/><path d="M68 41 L91 52 L68 63 Z" fill="#f6ecd7"/></svg>',
+ ding:'<svg width="104" height="104" viewBox="0 0 104 104"><ellipse cx="52" cy="95" rx="38" ry="6" fill="rgba(23,50,74,.28)"/><circle cx="15" cy="26" r="8" fill="#2b2118" stroke="#c0453a" stroke-width="3"/><circle cx="89" cy="26" r="8" fill="#2b2118" stroke="#c0453a" stroke-width="3"/><circle cx="52" cy="52" r="41" fill="#2b2118" stroke="#17324a" stroke-width="2.5"/><circle cx="52" cy="52" r="41" fill="none" stroke="#c0453a" stroke-width="3" stroke-dasharray="7 6"/><circle cx="52" cy="52" r="33" fill="#3a2a1c"/><circle cx="52" cy="52" r="29" fill="#e8dcc0"/><path d="M30 44 q11-9 22 0 q11 9 22 0 M30 58 q11-9 22 0 q11 9 22 0" stroke="#c0453a" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="50" rx="6" ry="4" fill="#f6ecd7" stroke="#c9a86a" stroke-width="1.6"/><ellipse cx="62" cy="64" rx="6" ry="4" fill="#f6ecd7" stroke="#c9a86a" stroke-width="1.6"/><circle cx="42" cy="50" r="1.4" fill="#c9a86a"/><circle cx="62" cy="64" r="1.4" fill="#c9a86a"/><ellipse cx="36" cy="34" rx="10" ry="4.6" fill="rgba(255,255,255,.35)" transform="rotate(-26 36 34)"/><path d="M34 88 l5 8 M52 91 v8 M70 88 l-5 8" stroke="#2b2118" stroke-width="5" stroke-linecap="round"/></svg>',
+ plate:'<svg width="116" height="116" viewBox="0 0 116 116"><ellipse cx="58" cy="108" rx="46" ry="6" fill="rgba(23,50,74,.28)"/><circle cx="58" cy="58" r="52" fill="#2b2118"/><circle cx="58" cy="58" r="52" fill="none" stroke="#d9a441" stroke-width="2.2" stroke-dasharray="5 6"/><circle cx="58" cy="58" r="43" fill="#c0453a"/><circle cx="58" cy="58" r="43" fill="none" stroke="#f6ecd7" stroke-width="2"/><circle cx="58" cy="58" r="31" fill="#f6ecd7"/><circle cx="58" cy="58" r="31" fill="none" stroke="#c0453a" stroke-width="2" stroke-dasharray="4 5"/><text x="58" y="65" text-anchor="middle" font-size="17" font-weight="700" fill="#17324a">君幸食</text><g fill="#2b2118"><circle cx="24" cy="34" r="4"/><path d="M20 31 l-2-5 5 3 M28 31 l2-5-5 3Z"/><circle cx="92" cy="34" r="4"/><path d="M88 31 l-2-5 5 3 M96 31 l2-5-5 3Z"/><circle cx="24" cy="84" r="4"/><path d="M20 81 l-2-5 5 3 M28 81 l2-5-5 3Z"/><circle cx="92" cy="84" r="4"/><path d="M88 81 l-2-5 5 3 M96 81 l2-5-5 3Z"/></g><ellipse cx="40" cy="30" rx="13" ry="5" fill="rgba(255,255,255,.4)" transform="rotate(-28 40 30)"/></svg>',
+ erbei:'<svg width="140" height="84" viewBox="0 0 140 84"><ellipse cx="70" cy="76" rx="62" ry="6" fill="rgba(23,50,74,.25)"/><ellipse cx="36" cy="42" rx="31" ry="23" fill="#2b2118"/><ellipse cx="36" cy="42" rx="31" ry="23" fill="none" stroke="#c0453a" stroke-width="2.6" stroke-dasharray="6 5"/><ellipse cx="36" cy="42" rx="21" ry="14" fill="#c0453a"/><ellipse cx="36" cy="42" rx="15" ry="9" fill="#8a3b2a"/><ellipse cx="30" cy="37" rx="7" ry="3" fill="rgba(255,255,255,.45)"/><ellipse cx="104" cy="42" rx="31" ry="23" fill="#2b2118"/><ellipse cx="104" cy="42" rx="31" ry="23" fill="none" stroke="#d9a441" stroke-width="2.6" stroke-dasharray="6 5"/><ellipse cx="104" cy="42" rx="21" ry="14" fill="#d9a441"/><ellipse cx="104" cy="42" rx="15" ry="9" fill="#b57f2a"/><ellipse cx="98" cy="37" rx="7" ry="3" fill="rgba(255,255,255,.5)"/><text x="36" y="47" text-anchor="middle" font-size="12" fill="#f6ecd7">君幸酒</text><text x="104" y="47" text-anchor="middle" font-size="12" fill="#2b2118">君幸酒</text></svg>',
+ jian:'<svg width="150" height="104" viewBox="0 0 150 104"><ellipse cx="75" cy="98" rx="64" ry="5" fill="rgba(23,50,74,.25)"/>'+[0,1,2,3,4,5].map(function(i){return '<rect x="'+(12+i*21)+'" y="8" width="16" height="88" rx="3" fill="'+(i%2?"#dcbd7e":"#e9d29a")+'" stroke="#17324a" stroke-width="1.6"/><path d="M'+(12+i*21)+' 30 h16 M'+(12+i*21)+' 74 h16" stroke="rgba(138,106,69,.65)" stroke-width="2"/><text x="'+(20+i*21)+'" y="44" text-anchor="middle" font-size="13" fill="#17324a">'+("遣册竹简家宴"[i])+'</text><text x="'+(20+i*21)+'" y="64" text-anchor="middle" font-size="11" fill="#6b5844">'+("君幸食酒宴席"[i])+'</text>';}).join('')+'<path d="M8 24 h134 M8 82 h134" stroke="#c0453a" stroke-width="3"/></svg>',
+ portrait:'<svg width="104" height="124" viewBox="0 0 104 124"><ellipse cx="52" cy="118" rx="40" ry="5" fill="rgba(23,50,74,.25)"/><rect x="8" y="6" width="88" height="112" rx="4" fill="#f6ecd7" stroke="#17324a" stroke-width="3"/><rect x="14" y="12" width="76" height="100" fill="none" stroke="#c0453a" stroke-width="2"/><rect x="18" y="16" width="68" height="92" fill="#f3e3c2"/><circle cx="52" cy="42" r="17" fill="#f2c99a" stroke="#17324a" stroke-width="2"/><path d="M34 38 Q34 18 52 17 Q70 18 70 38 L66 30 Q52 22 38 30 Z" fill="#2b2118"/><circle cx="52" cy="15" r="6" fill="#2b2118"/><path d="M44 12 l16 5" stroke="#ffd94d" stroke-width="2.4" stroke-linecap="round"/><circle cx="46" cy="42" r="1.8" fill="#17324a"/><circle cx="58" cy="42" r="1.8" fill="#17324a"/><circle cx="41" cy="47" r="2.8" fill="rgba(217,108,79,.5)"/><circle cx="63" cy="47" r="2.8" fill="rgba(217,108,79,.5)"/><path d="M48 50 Q52 52 56 50" stroke="#c0453a" stroke-width="2" fill="none"/><path d="M28 112 L38 66 L66 66 L76 112 Z" fill="#c0453a" stroke="#17324a" stroke-width="2"/><path d="M66 66 L76 112 L64 112 L59 70 Z" fill="rgba(43,33,24,.22)"/><path d="M38 66 L52 85 L66 66 L61 66 L52 78 L43 66 Z" fill="#f6ecd7"/><path d="M34 92 h36" stroke="#d9a441" stroke-width="4"/><g fill="rgba(255,217,77,.75)"><circle cx="40" cy="100" r="2.2"/><circle cx="52" cy="104" r="2.2"/><circle cx="64" cy="100" r="2.2"/></g></svg>',
+ ingTable:'<svg width="180" height="100" viewBox="0 0 180 100"><ellipse cx="90" cy="92" rx="80" ry="6" fill="rgba(23,50,74,.25)"/><rect x="6" y="16" width="168" height="68" rx="6" fill="#a8763e" stroke="#17324a" stroke-width="2.5"/><path d="M10 32 q40-6 80 0 q40 6 80 0 M10 68 q40 6 80 0 q40-6 80 0" stroke="rgba(60,36,20,.45)" stroke-width="2.4" fill="none"/><rect x="6" y="16" width="168" height="8" fill="rgba(255,240,200,.35)"/><circle cx="44" cy="50" r="23" fill="#d9c9a3" stroke="#17324a" stroke-width="2"/><path d="M28 38 h32 M28 50 h32 M28 62 h32 M36 30 v40 M52 30 v40" stroke="rgba(138,106,69,.6)" stroke-width="2"/><circle cx="36" cy="44" r="8" fill="#d96c4f" stroke="#17324a" stroke-width="1.6"/><circle cx="54" cy="56" r="8" fill="#d9a441" stroke="#17324a" stroke-width="1.6"/><path d="M84 50 q24-17 48 0 q-24 15-48 0Z" fill="#6e9bb8" stroke="#17324a" stroke-width="2"/><path d="M92 50 q8-6 16 0 M104 44 q6 6 0 12" stroke="rgba(246,236,215,.8)" stroke-width="2" fill="none"/><circle cx="121" cy="46" r="3" fill="#17324a"/><circle cx="122" cy="45" r="1" fill="#fff"/><path d="M146 64 q1-22 12-28 M156 64 q7-18 18-21 M150 64 q-3-16 4-26" stroke="#2e7d74" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="152" cy="68" rx="12" ry="6" fill="#f0e2c8" stroke="#c9a86a" stroke-width="2"/><circle cx="148" cy="67" r="1.8" fill="#c9a86a"/><circle cx="156" cy="69" r="1.8" fill="#c9a86a"/></svg>'};
+
 var PROPS=[
- {id:"butler",x:300,y:830,label:"狸猫管家",action:"dlg:butler",npc:svgCat("#8a6a45",'<rect x="20" y="1" width="24" height="8" rx="3" fill="#17324a"/>')},
+ {id:"butler",x:300,y:830,label:"狸猫管家",action:"dlg:butler",npc:svgCat("#8a6a45",'<rect x="19" y="0" width="26" height="9" rx="3" fill="#17324a"/><rect x="19" y="6" width="26" height="3" fill="#d9a441"/><circle cx="32" cy="4" r="2.4" fill="#c0453a"/>')},
  {id:"woguan",x:630,y:900,label:"沃盥盆",action:"dlg:woguan",art:ART.basin},
- {id:"chef",x:270,y:310,label:"灶房厨师 · 玩游戏",action:"game",npc:svgPerson("#f6ecd7",'<path d="M18 14 a12 10 0 1 1 24 0 l0 5 l-24 0 Z" fill="#fff" stroke="#17324a" stroke-width="1.6"/>'),task:"game"},
+ {id:"chef",x:270,y:310,label:"灶房厨师 · 玩游戏",action:"game",npc:svgPerson("#f6ecd7",'<path d="M18 15 a12 11 0 1 1 24 0 l0 5 l-24 0 Z" fill="#fff" stroke="#17324a" stroke-width="1.6"/><path d="M24 6 v9 M30 4 v11 M36 6 v9"/><path d="M24 7 v8 M30 5 v10 M36 7 v8" stroke="#d8c9a8" stroke-width="1.8"/><rect x="18" y="17" width="24" height="3.4" fill="#c0453a"/>'),task:"game"},
  {id:"stove",x:440,y:170,label:"灶台",action:"game",art:ART.stove,task:"game"},
  {id:"ingtable",x:160,y:430,label:"食材案 · 食材冲锋",action:"game",art:ART.ingTable,task:"game"},
  {id:"banquet",x:1240,y:810,label:"宴席长案 · 食物资料",action:"food",art:ART.table,task:"food"},
- {id:"maid",x:1530,y:700,label:"侍女",action:"dlg:maid",npc:svgPerson("#c0453a",'<circle cx="19" cy="10" r="6" fill="#2b2118"/><circle cx="41" cy="10" r="6" fill="#2b2118"/>')},
+ {id:"maid",x:1530,y:700,label:"侍女",action:"dlg:maid",npc:svgPerson("#c0453a",'<circle cx="18" cy="10" r="6.5" fill="#2b2118"/><circle cx="42" cy="10" r="6.5" fill="#2b2118"/><circle cx="18" cy="10" r="2.6" fill="#c0453a"/><circle cx="42" cy="10" r="2.6" fill="#c0453a"/><path d="M13 5 l9 6 M47 5 l-9 6" stroke="#ffd94d" stroke-width="2" stroke-linecap="round"/>')},
  {id:"screen",x:1620,y:960,label:"影像帷幕 · 视频墙",action:"videos",art:ART.screen},
  {id:"ding",x:730,y:270,label:"云纹漆鼎 · 器具资料",action:"vessel",art:ART.ding,task:"vessel"},
  {id:"plate",x:905,y:180,label:"君幸食漆盘",action:"vessel",art:ART.plate,task:"vessel"},
@@ -304,31 +352,95 @@ var PROPS=[
 /* 平面图底图：扁平色块分区 + 墙体门洞 + 家具标志物 */
 function planSVG(){
   var g='<svg id="plan" width="'+WW+'" height="'+WH+'" viewBox="0 0 '+WW+' '+WH+'">';
-  g+='<rect x="0" y="0" width="'+WW+'" height="'+WH+'" fill="#9db8a4"/>';
-  /* 庭院小径与竹丛 */
-  g+='<path d="M450 1110 L450 700 L300 700 M450 900 L630 900" stroke="#e8d9b8" stroke-width="46" fill="none"/>';
-  [[120,640],[190,660],[720,640],[780,700],[130,1010],[760,1030]].forEach(function(p){
-    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="30" fill="#2e7d74"/><circle cx="'+(p[0]-16)+'" cy="'+(p[1]+14)+'" r="20" fill="#7fa98c"/>';});
-  ZONES.forEach(function(z){
+  /* 像素纹理图案：石板/木纹/竹席/草地/漆木/砖墙/席毯（汉代漆器黑红金+米色） */
+  g+='<defs>'
+   +'<pattern id="patStone" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 0h80M0 20h80M0 40h80M20 0v20M60 0v20M40 20v20" stroke="rgba(120,80,50,.28)" stroke-width="2.4"/><rect x="6" y="6" width="5" height="5" fill="rgba(120,80,50,.22)"/><rect x="48" y="26" width="5" height="5" fill="rgba(120,80,50,.22)"/></pattern>'
+   +'<pattern id="patWood" width="120" height="28" patternUnits="userSpaceOnUse"><path d="M0 0h120M0 28h120" stroke="rgba(120,80,50,.30)" stroke-width="2.4"/><path d="M8 14 q26-5 52 0 q26 5 52 0" stroke="rgba(120,80,50,.20)" stroke-width="2" fill="none"/><path d="M60 0v28" stroke="rgba(120,80,50,.22)" stroke-width="2"/></pattern>'
+   +'<pattern id="patLacquer" width="120" height="28" patternUnits="userSpaceOnUse"><rect width="120" height="28" fill="rgba(43,33,24,.10)"/><path d="M0 0h120M0 28h120" stroke="rgba(43,33,24,.26)" stroke-width="2.4"/><path d="M10 14 q24-5 48 0 q24 5 48 0" stroke="rgba(192,69,58,.20)" stroke-width="2" fill="none"/></pattern>'
+   +'<pattern id="patMat" width="24" height="48" patternUnits="userSpaceOnUse"><rect width="12" height="48" fill="rgba(46,125,116,.10)"/><path d="M0 0v48M12 0v48M24 0v48" stroke="rgba(46,125,116,.28)" stroke-width="2"/><path d="M0 24h24" stroke="rgba(46,125,116,.18)" stroke-width="2"/></pattern>'
+   +'<pattern id="patGrass" width="48" height="48" patternUnits="userSpaceOnUse"><rect x="6" y="10" width="4" height="9" fill="rgba(46,125,116,.4)"/><rect x="30" y="30" width="4" height="9" fill="rgba(46,125,116,.34)"/><rect x="38" y="8" width="4" height="7" fill="rgba(127,169,140,.55)"/><rect x="14" y="36" width="4" height="7" fill="rgba(127,169,140,.5)"/><circle cx="24" cy="20" r="2" fill="rgba(217,164,65,.55)"/></pattern>'
+   +'<pattern id="patBrick" width="36" height="14" patternUnits="userSpaceOnUse"><path d="M0 0h36M0 7h36M9 0v7M27 0v7M18 7v7" stroke="rgba(246,236,215,.30)" stroke-width="1.8"/></pattern>'
+   +'<pattern id="patCarpet" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#a83a30"/><path d="M24 6 L42 24 L24 42 L6 24 Z" fill="none" stroke="rgba(255,217,77,.55)" stroke-width="2.4"/><circle cx="24" cy="24" r="3.4" fill="#ffd94d"/></pattern>'
+   +'<pattern id="patTile" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 0h40M0 0v40" stroke="rgba(23,50,74,.07)" stroke-width="2"/></pattern>'
+   +'<radialGradient id="warmGlow"><stop offset="0%" stop-color="rgba(255,205,90,.55)"/><stop offset="55%" stop-color="rgba(255,180,70,.20)"/><stop offset="100%" stop-color="rgba(255,180,70,0)"/></radialGradient>'
+   +'<radialGradient id="vignette" cx="50%" cy="46%" r="75%"><stop offset="62%" stop-color="rgba(23,50,74,0)"/><stop offset="100%" stop-color="rgba(23,50,74,.20)"/></radialGradient>'
+   +'<linearGradient id="shadeDown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(23,50,74,0)"/><stop offset="100%" stop-color="rgba(23,50,74,.14)"/></linearGradient>'
+   +'</defs>';
+  g+='<rect x="0" y="0" width="'+WW+'" height="'+WH+'" fill="#8fae97"/>';
+  g+='<rect x="0" y="0" width="'+WW+'" height="'+WH+'" fill="url(#patGrass)"/>';
+  var PAT=["patStone","patLacquer","patMat","patGrass","patWood"];
+  ZONES.forEach(function(z,i){
     g+='<rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="'+z.fill+'"/>';
-    g+='<text x="'+(z.x+z.w/2)+'" y="'+(z.y+44)+'" text-anchor="middle" font-size="27" font-weight="700" letter-spacing="8" fill="#17324a">'+z.name+'</text>';
-    g+='<text x="'+(z.x+z.w/2)+'" y="'+(z.y+72)+'" text-anchor="middle" font-size="14" fill="#5a6b5e">'+z.sub+'</text>';});
-  /* 地面纹样：各区扁平几何点缀 */
-  g+='<g fill="rgba(23,50,74,.08)">';
-  for(var i=0;i<5;i++)for(var j=0;j<4;j++)g+='<rect x="'+(90+i*95)+'" y="'+(110+j*95)+'" width="44" height="44"/>';
-  g+='</g><g fill="rgba(192,69,58,.12)">';
-  for(var i2=0;i2<7;i2++)g+='<circle cx="'+(1000+i2*105)+'" cy="640" r="17"/>';
-  g+='</g>';
-  /* 家具标志物（俯视扁平） */
-  g+='<g stroke="#17324a" stroke-width="2.5">'
-    +'<rect x="90" y="120" width="120" height="56" rx="6" fill="#8a5a3c"/><rect x="640" y="400" width="180" height="52" rx="6" fill="#5a4630"/>'
-    +'<rect x="1240" y="400" width="220" height="52" rx="6" fill="#5a4630"/><rect x="960" y="620" width="150" height="52" rx="6" fill="#8a5a3c"/>'
-    +'<rect x="960" y="960" width="150" height="52" rx="6" fill="#8a5a3c"/></g>';
-  /* 墙体 */
-  WALLS.forEach(function(w){g+='<rect x="'+w[0]+'" y="'+w[1]+'" width="'+w[2]+'" height="'+w[3]+'" fill="#17324a"/>';});
-  /* 门洞标记 */
+    g+='<rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="url(#'+PAT[i]+')"/>';
+    g+='<rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="url(#patTile)"/>';
+    /* 室内暖光/地面明暗层次 */
+    g+='<rect x="'+z.x+'" y="'+(z.y+z.h-90)+'" width="'+z.w+'" height="90" fill="url(#shadeDown)"/>';
+    g+='<rect x="'+(z.x+14)+'" y="'+(z.y+14)+'" width="'+(z.w-28)+'" height="5" fill="rgba(255,248,225,.45)"/>';
+    g+='<rect x="'+(z.x+16)+'" y="'+(z.y+16)+'" width="'+(z.w-32)+'" height="'+(z.h-32)+'" fill="none" stroke="rgba(217,164,65,.4)" stroke-width="2.4" stroke-dasharray="10 7"/>';
+  });
+  /* 宴席厅席毯与坐席（一人一案的席位） */
+  g+='<rect x="1010" y="655" width="620" height="315" fill="url(#patCarpet)"/>';
+  g+='<rect x="1010" y="655" width="620" height="315" fill="none" stroke="#d9a441" stroke-width="5"/>';
+  g+='<rect x="1024" y="669" width="592" height="287" fill="none" stroke="rgba(246,236,215,.65)" stroke-width="2.4"/>';
+  [[1085,700],[1265,700],[1445,700],[1085,925],[1265,925],[1445,925]].forEach(function(p){
+    g+='<rect x="'+(p[0]-34)+'" y="'+(p[1]-22)+'" width="68" height="44" fill="#e9d29a" stroke="#8a6a45" stroke-width="2.4"/>'
+      +'<path d="M'+(p[0]-34)+' '+p[1]+' h68 M'+p[0]+' '+(p[1]-22)+' v44" stroke="rgba(138,106,69,.55)" stroke-width="2"/>';});
+  /* 漆器陈列架：漆盘耳杯剪影 */
+  g+='<rect x="645" y="66" width="150" height="40" fill="#5a4630" stroke="#17324a" stroke-width="2.4"/>';
+  g+='<rect x="985" y="66" width="150" height="40" fill="#5a4630" stroke="#17324a" stroke-width="2.4"/>';
+  for(var si=0;si<6;si++){var sx=si<3?672+si*52:1012+(si-3)*52;
+    g+='<circle cx="'+sx+'" cy="86" r="14" fill="'+(si%3===0?"#c0453a":si%3===1?"#2b2118":"#d9a441")+'" stroke="#f6ecd7" stroke-width="2"/>'
+      +'<circle cx="'+sx+'" cy="86" r="6" fill="#f6ecd7"/>';}
+  /* 书房竹简堆与书案席 */
+  g+='<rect x="1245" y="330" width="150" height="64" fill="url(#patMat)" stroke="#2e7d74" stroke-width="2.4"/>';
+  for(var bi=0;bi<5;bi++)g+='<rect x="'+(1260+bi*26)+'" y="342" width="18" height="40" fill="#e3c98f" stroke="#17324a" stroke-width="1.6"/>';
+  /* 灶房柴堆与水缸 */
+  g+='<g stroke="#5a3423" stroke-width="7" stroke-linecap="round"><path d="M92 300 h64 M96 316 h64 M92 332 h58"/></g>';
+  g+='<circle cx="500" cy="330" r="30" fill="#2e7d74" stroke="#17324a" stroke-width="2.4"/><circle cx="500" cy="330" r="21" fill="#a8d8d2"/><path d="M486 326 q7-6 14 0 q7 6 14 0" stroke="#2e7d74" stroke-width="2.6" fill="none"/>';
+  /* 庭院石板小径 */
+  g+='<path d="M450 1110 L450 700 L300 700 M450 900 L630 900" stroke="#e8d9b8" stroke-width="48" fill="none"/>';
+  g+='<path d="M450 1110 L450 700 L300 700 M450 900 L630 900" stroke="rgba(138,106,69,.5)" stroke-width="48" fill="none" stroke-dasharray="4 44"/>';
+  g+='<path d="M450 1110 L450 700 L300 700 M450 900 L630 900" stroke="rgba(138,106,69,.65)" stroke-width="3" fill="none" stroke-dasharray="2 10"/>';
+  /* 庭院竹丛：竹竿+叶 */
+  [[120,640],[190,660],[720,640],[780,700],[130,1010],[760,1030]].forEach(function(p){
+    g+='<ellipse cx="'+p[0]+'" cy="'+(p[1]+30)+'" rx="34" ry="8" fill="rgba(23,50,74,.22)"/>';
+    [-18,-6,7,18].forEach(function(off,k){
+      var bx=p[0]+off,top=p[1]-38-(k%2)*14;
+      g+='<path d="M'+bx+' '+(p[1]+28)+' L'+(bx+off/3)+' '+top+'" stroke="#2e7d74" stroke-width="5" stroke-linecap="round"/>'
+        +'<path d="M'+(bx+off/6)+' '+(p[1]-2)+' h6 M'+(bx+off/4)+' '+(p[1]-22)+' h6" stroke="#f6ecd7" stroke-width="2.4"/>'
+        +'<ellipse cx="'+(bx-11)+'" cy="'+(top+8)+'" rx="13" ry="5" fill="#7fa98c" transform="rotate(-32 '+(bx-11)+' '+(top+8)+')"/>'
+        +'<ellipse cx="'+(bx+12)+'" cy="'+(top+16)+'" rx="13" ry="5" fill="#2e7d74" transform="rotate(28 '+(bx+12)+' '+(top+16)+')"/>';});
+  });
+  /* 家具标志物：木纹+投影+高光边 */
+  [[90,120,120,56],[640,400,180,52],[1240,400,220,52],[960,620,150,52],[960,960,150,52]].forEach(function(f){
+    g+='<rect x="'+(f[0]+7)+'" y="'+(f[1]+8)+'" width="'+f[2]+'" height="'+f[3]+'" fill="rgba(23,50,74,.25)"/>'
+      +'<rect x="'+f[0]+'" y="'+f[1]+'" width="'+f[2]+'" height="'+f[3]+'" fill="#8a5a3c" stroke="#17324a" stroke-width="2.5"/>'
+      +'<rect x="'+f[0]+'" y="'+f[1]+'" width="'+f[2]+'" height="'+f[3]+'" fill="url(#patWood)"/>'
+      +'<rect x="'+f[0]+'" y="'+f[1]+'" width="'+f[2]+'" height="7" fill="rgba(255,240,200,.4)"/>';});
+  /* 暖光晕染：灶火/君幸食灯/宴席 */
+  [[440,170,150],[450,760,130],[470,420,110],[980,700,130],[880,440,120],[1280,150,120],[1320,812,300]].forEach(function(p){
+    g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="url(#warmGlow)"/>';});
+  /* 墙体：砖纹+投影+高光 */
+  WALLS.forEach(function(w){
+    g+='<rect x="'+w[0]+'" y="'+(w[1]+6)+'" width="'+w[2]+'" height="'+w[3]+'" fill="rgba(23,50,74,.28)"/>'
+      +'<rect x="'+w[0]+'" y="'+w[1]+'" width="'+w[2]+'" height="'+w[3]+'" fill="#1d3a52"/>'
+      +'<rect x="'+w[0]+'" y="'+w[1]+'" width="'+w[2]+'" height="'+w[3]+'" fill="url(#patBrick)"/>'
+      +(w[2]>w[3]?'<rect x="'+w[0]+'" y="'+w[1]+'" width="'+w[2]+'" height="4" fill="rgba(246,236,215,.5)"/>'
+                 :'<rect x="'+w[0]+'" y="'+w[1]+'" width="4" height="'+w[3]+'" fill="rgba(246,236,215,.5)"/>');});
+  /* 门洞：木门槛+金边 */
   [[290,493],[880,493],[1480,493],[450,547],[1330,547]].forEach(function(p){
-    g+='<rect x="'+(p[0]-46)+'" y="'+(p[1]-4)+'" width="92" height="8" fill="#d9a441"/>';});
+    g+='<rect x="'+(p[0]-48)+'" y="'+(p[1]-7)+'" width="96" height="14" fill="#8a5a3c" stroke="#17324a" stroke-width="2"/>'
+      +'<path d="M'+(p[0]-48)+' '+p[1]+' h96 M'+(p[0]-24)+' '+(p[1]-7)+' v14 M'+p[0]+' '+(p[1]-7)+' v14 M'+(p[0]+24)+' '+(p[1]-7)+' v14" stroke="rgba(60,36,20,.6)" stroke-width="2"/>'
+      +'<rect x="'+(p[0]-48)+'" y="'+(p[1]-7)+'" width="96" height="3" fill="#ffd94d"/>';});
+  /* 区域牌匾：黑漆金边 */
+  ZONES.forEach(function(z){
+    var pw=z.name.length*36+44,px=z.x+z.w/2-pw/2,py=z.y+20;
+    g+='<rect x="'+(px+4)+'" y="'+(py+5)+'" width="'+pw+'" height="56" fill="rgba(23,50,74,.3)"/>'
+      +'<rect x="'+px+'" y="'+py+'" width="'+pw+'" height="56" fill="#2b2118" stroke="#d9a441" stroke-width="3"/>'
+      +'<rect x="'+(px+6)+'" y="'+(py+6)+'" width="'+(pw-12)+'" height="44" fill="none" stroke="#c0453a" stroke-width="2"/>'
+      +'<text x="'+(z.x+z.w/2)+'" y="'+(py+39)+'" text-anchor="middle" font-size="27" font-weight="700" letter-spacing="8" fill="#ffe9b8">'+z.name+'</text>'
+      +'<text x="'+(z.x+z.w/2)+'" y="'+(py+80)+'" text-anchor="middle" font-size="14" fill="rgba(43,33,24,.72)">'+z.sub+'</text>';});
+  g+='<rect x="0" y="0" width="'+WW+'" height="'+WH+'" fill="url(#vignette)"/>';
   g+='</svg>';return g;
 }
 var world=document.getElementById("world");
@@ -766,9 +878,9 @@ window.__XZ={S:S,G:G,PROPS:PROPS,VIDEOS:VIDEOS,ING:ING,openPanel:openPanel,close
 
 /* UT-INJECT 探索+交谈：打字机对话/选项追问/物件拟人交谈/存档灯/彩蛋/chiptune */
 var FACES={
- "狸猫管家":svgCat("#8a6a45",'<rect x="20" y="1" width="24" height="8" rx="3" fill="#17324a"/>'),
- "灶房厨师":svgPerson("#f6ecd7",'<path d="M18 14 a12 10 0 1 1 24 0 l0 5 l-24 0 Z" fill="#fff" stroke="#17324a" stroke-width="1.6"/>'),
- "侍女":svgPerson("#c0453a",'<circle cx="19" cy="10" r="6" fill="#2b2118"/><circle cx="41" cy="10" r="6" fill="#2b2118"/>'),
+ "狸猫管家":svgCat("#8a6a45",'<rect x="19" y="0" width="26" height="9" rx="3" fill="#17324a"/><rect x="19" y="6" width="26" height="3" fill="#d9a441"/><circle cx="32" cy="4" r="2.4" fill="#c0453a"/>'),
+ "灶房厨师":svgPerson("#f6ecd7",'<path d="M18 15 a12 11 0 1 1 24 0 l0 5 l-24 0 Z" fill="#fff" stroke="#17324a" stroke-width="1.6"/><path d="M24 6 v9 M30 4 v11 M36 6 v9"/><path d="M24 7 v8 M30 5 v10 M36 7 v8" stroke="#d8c9a8" stroke-width="1.8"/><rect x="18" y="17" width="24" height="3.4" fill="#c0453a"/>'),
+ "侍女":svgPerson("#c0453a",'<circle cx="18" cy="10" r="6.5" fill="#2b2118"/><circle cx="42" cy="10" r="6.5" fill="#2b2118"/><circle cx="18" cy="10" r="2.6" fill="#c0453a"/><circle cx="42" cy="10" r="2.6" fill="#c0453a"/><path d="M13 5 l9 6 M47 5 l-9 6" stroke="#ffd94d" stroke-width="2" stroke-linecap="round"/>'),
  "辛追夫人":ART.portrait,"旁白":svgCat("#d9a441","")};
 var dlgTimer=null,dlgFull="",dlgDone=true;
 function typeText(txt){
@@ -1655,7 +1767,7 @@ window.__BT={get B(){return B;},startBattle:startBattle,btClose:btClose,btEnd:bt
 /* ---------- 存档与状态 ---------- */
 var DEF={act:0,metButler:false,prep:0,vesselSeen:{},readJian:false,gameDone:false,gameModes:{},
  mercy:0,force:0,mock:0,grab:0,eggs:{},titles:{},sideDone:{},ended:false,ending:null,
- endingsSeen:{},cycle:1,pendingEnding:false,finalToast:false,respawn:null};
+ endingsSeen:{},cycle:1,pendingEnding:false,finalToast:false,respawn:null,npc:null};
 var ST=JSON.parse(JSON.stringify(DEF));
 /* 存档系统：版本+迁移+双备份+损坏回退+内存降级 */
 var SAVE_KEY="xinzhui-save",BAK_KEY="xinzhui-save-bak",SAVE_V=2;
@@ -2191,6 +2303,343 @@ window.__ENC2={encRoll:encRoll,encChance:encChance,setPhase:setPhase,
  get phase(){return phase;},get cool(){return coolSteps;},
  setCool:function(n){coolSteps=n;},PHASES:PHASES,ENC_BASE:ENC_BASE};
 window.__BGM={bgm:bgm,setTrack:setTrack,unlock:bgmUnlock,start:bgmStart,stop:bgmStop,TRACKS:TRACKS};
+})();
+
+
+/* ===== 像素细节层：蒸汽/落叶/灯火微粒（克制氛围，不改玩法） ===== */
+(function(){
+ var css=document.createElement("style");css.textContent=
+  ".pxFx{position:absolute;pointer-events:none;z-index:6;image-rendering:pixelated}"
+  +".pxSteam{width:7px;height:7px;background:rgba(255,250,235,.75);animation:pxUp 2.6s linear infinite}"
+  +".pxSpark{width:5px;height:5px;background:#ffd94d;animation:pxTw 1.8s ease-in-out infinite alternate}"
+  +".pxLeaf{width:8px;height:6px;background:#7fa98c;animation:pxFall 7s linear infinite}"
+  +"@keyframes pxUp{0%{transform:translate(0,0);opacity:0}25%{opacity:.85}100%{transform:translate(14px,-74px);opacity:0}}"
+  +"@keyframes pxTw{from{opacity:.15;transform:translateY(0)}to{opacity:.95;transform:translateY(-9px)}}"
+  +"@keyframes pxFall{0%{transform:translate(0,-10px) rotate(0deg);opacity:0}12%{opacity:.9}100%{transform:translate(-46px,150px) rotate(300deg);opacity:0}}"
+  +".prop.npcWalk .art{animation:bounce .3s ease-in-out infinite alternate}";
+ document.head.appendChild(css);
+ function add(cls,x,y,delay,dur){var d=document.createElement("div");d.className="pxFx "+cls;
+  d.style.left=x+"px";d.style.top=y+"px";d.style.animationDelay=delay+"s";
+  if(dur)d.style.animationDuration=dur+"s";world.appendChild(d);}
+ /* 灶台蒸汽 */
+ for(var i=0;i<6;i++)add("pxSteam",418+i*9,128-(i%3)*8,i*0.45,2.4+(i%3)*0.5);
+ /* 宴席长案热气 */
+ for(var j=0;j<4;j++)add("pxSteam",1180+j*38,756,j*0.7,3.1);
+ /* 五盏君幸食灯火星 */
+ [[450,742],[470,402],[980,682],[880,422],[1280,132]].forEach(function(p,k){
+  for(var m=0;m<3;m++)add("pxSpark",p[0]-14+m*13,p[1]-(m%2)*10,k*0.3+m*0.55,1.5+m*0.4);});
+ /* 庭院落叶 */
+ [[150,620],[720,630],[210,900],[780,760],[120,1020],[680,1010]].forEach(function(p,k){
+  add("pxLeaf",p[0],p[1],k*1.15,6.5+(k%3));});
+})();
+
+
+/* ===== NPC 小镇系统（本地规则版，方法借鉴斯坦福虚拟小镇 Generative Agents, UIST 2023） =====
+   人设档案 + 记忆流(近因/重要性检索) + 态度反思(好感阈值) + 日程走动 + 传话/种子事件。
+   无后端、无真 LLM；状态存入现有存档 ST.npc，旧存档自动补默认。 */
+(function(){
+"use strict";
+var NPC_NAME={butler:"狸猫管家",chef:"灶房厨师",maid:"侍女"};
+var NPC_HOME={butler:"庭院",chef:"灶房",maid:"宴席厅"};
+/* 人设档案：身份/性格/与家宴关系/眼下操心的事（台词风格由此生） */
+var PROFILE={
+ butler:{role:"漆食盘上的狸猫，轪侯家的管家",trait:"絮叨、记性好、重礼数",care:"怕客人失礼，怕宴席冷场",
+  voice:"爱用「我都记着呢」收尾"},
+ chef:{role:"灶房主厨，照遣册做了一辈子菜",trait:"爽利、护食材、嘴硬心软",care:"怕食材不肯上桌，怕火候差一分",
+  voice:"三句不离炙羹濯脍"},
+ maid:{role:"宴席厅侍女，管席面与礼数",trait:"温和、细心、记性佳",care:"怕席面不齐，怕客人拘束",
+  voice:"轻声细语，句句带祝愿"}};
+var SHI=["辰时","巳时","午时","未时","申时","酉时"];
+var SHI_SEC=80; /* 一个时辰的真实秒数 */
+/* 日程：[x,y,区域,正在做的事]，按时辰轮转 */
+var SCHED={
+ butler:[[300,830,"庭院","在庭院迎客，盯着沃盥盆的水"],
+         [1080,700,"宴席厅","来宴席厅巡席，看案几摆齐没有"],
+         [560,860,"庭院","回庭院换沃盥盆的清水"],
+         [880,380,"漆器陈列","去漆器陈列清点君幸食盘"],
+         [380,760,"庭院","在君幸食灯下歇脚，捋胡须想事"],
+         [1180,880,"宴席厅","在宴席厅等着开宴，先把耳杯排好"]],
+ chef:[[270,310,"灶房","在灶房看火，炙架上的鲫鱼正滋滋响"],
+       [380,220,"灶房","守着灶台添柴，羹汤要小火慢煨"],
+       [520,700,"庭院","来庭院井边提水，顺手看看沃盥盆"],
+       [300,430,"灶房","在食材案前清点竹笥，核对遣册菜名"],
+       [1000,640,"宴席厅","端着刚炙好的菜来宴席厅上菜"],
+       [300,340,"灶房","回灶房收尾，灶火不能熄"]],
+ maid:[[1530,700,"宴席厅","在宴席厅摆席，一人一案慢慢对齐"],
+       [700,350,"漆器陈列","来漆器陈列取君幸食盘，轻拿轻放"],
+       [1400,760,"宴席厅","在宴席厅添耳杯，君幸酒的祝愿朝外"],
+       [1480,360,"遣册书房","在书房替夫人像前添灯，顺手理竹简"],
+       [1500,860,"宴席厅","守着影像帷幕，怕客人找不到座"],
+       [640,820,"庭院","来庭院迎客，提醒客人先沃盥"]]};
+var GATHER={butler:[1180,880,"宴席厅","开宴在即，在宴席厅张罗"],
+            chef:[1000,640,"宴席厅","开宴在即，端菜上席"],
+            maid:[1400,760,"宴席厅","开宴在即，席面已齐"]};
+function ST_(){return S.story;}
+function freshState(){return {mem:{butler:[],chef:[],maid:[]},aff:{butler:0,chef:0,maid:0},
+ gossip:[],seed:{stage:0},clock:{shi:0,left:SHI_SEC},talkedShi:{},reflect:{},lastActShi:{}};}
+function ns(){var st=ST_();if(!st)return freshState();
+ if(!st.npc||typeof st.npc!=="object")st.npc=freshState();
+ var n=st.npc,f=freshState();
+ for(var k in f)if(n[k]===undefined)n[k]=f[k];
+ ["butler","chef","maid"].forEach(function(id){
+  if(!Array.isArray(n.mem[id]))n.mem[id]=[];
+  if(typeof n.aff[id]!=="number")n.aff[id]=0;});
+ if(!Array.isArray(n.gossip))n.gossip=[];
+ if(!n.seed||typeof n.seed.stage!=="number")n.seed={stage:0};
+ if(!n.clock||typeof n.clock.shi!=="number")n.clock={shi:0,left:SHI_SEC};
+ return n;}
+function save(){try{if(window.__STORY&&__STORY.saveAll)__STORY.saveAll(true);}catch(e){}}
+function toastNpc(t){var el=document.getElementById("toast");
+ if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el);}
+ el.textContent=t;el.style.display="block";
+ clearTimeout(toastNpc._t);toastNpc._t=setTimeout(function(){el.style.display="none";},3400);}
+function tier(id){var a=ns().aff[id];return a>=7?2:(a>=3?1:0);}
+var TIER_NAME=["初识","熟络","知己"];
+/* ---------- 记忆流 ---------- */
+function mem(id,txt,imp,kind,say){
+ var n=ns(),arr=n.mem[id],now=Date.now();
+ if(kind){for(var i=arr.length-1;i>=0;i--){if(arr[i].kind===kind){
+   if(now-arr[i].ts<45000)return false;break;}}}
+ arr.push({txt:txt,imp:imp||2,kind:kind||"",ts:now,shi:n.clock.shi,say:say||""});
+ if(arr.length>40)arr.splice(0,arr.length-40);
+ save();return true;}
+function memAll(txt,imp,kind){["butler","chef","maid"].forEach(function(id){mem(id,txt,imp,kind);});}
+function aff(id,d){var n=ns(),before=tier(id);n.aff[id]=Math.max(-6,Math.min(12,n.aff[id]+d));
+ var after=tier(id);
+ if(after>before){n.reflect[id]=after;
+  toastNpc(NPC_NAME[id]+"对你的态度变了 · "+TIER_NAME[after]+"（好感 "+n.aff[id]+"）");blip(988,.18);}
+ save();}
+function gossip(from,txt,imp){ /* 传话：过一个时辰，其他 NPC 也「听说了」 */
+ var n=ns();
+ ["butler","chef","maid"].forEach(function(to){if(to!==from)
+  n.gossip.push({from:from,to:to,txt:txt,imp:imp||3,due:n.clock.shi+1});});
+ save();}
+function deliverGossip(){var n=ns(),shi=n.clock.shi,left=[];
+ n.gossip.forEach(function(g){
+  var due=((g.due%6)+6)%6;
+  if(due===shi||(g.due-shi+6)%6===0){
+   mem(g.to,"听"+NPC_NAME[g.from]+"说起你的事",g.imp,"gossip",
+     "听"+NPC_NAME[g.from]+"说，"+g.txt+"。这宅院里，消息比菜香传得还快。");
+  }else left.push(g);});
+ n.gossip=left;}
+/* 检索：重要性×3 − 久远程度，挑 1–2 条拼开场白 */
+function recall(id){var arr=ns().mem[id];if(!arr.length)return [];
+ var scored=arr.map(function(m,i){return {m:m,s:m.imp*3-(arr.length-1-i)*0.45};});
+ scored.sort(function(a,b){return b.s-a.s;});
+ var out=[scored[0].m];
+ if(scored[1]&&scored[1].m.imp>=4&&scored[1].m!==scored[0].m)out.push(scored[1].m);
+ return out;}
+function recallLine(id,m){
+ if(m.say)return m.say;
+ var tail={butler:"，我可都记在心里了。",chef:"，灶房里都传遍了。",maid:"，我一直记着呢。"};
+ return "上次你"+m.txt+tail[id];}
+/* ---------- 种子事件：藕片汤缺一味豆豉姜（传话链） ---------- */
+var SEED_LINE={
+ 1:{chef:"哎，藕片汤就差一味豆豉姜，竹笥里翻遍了没有。侍女记性好，你去问问她姜收在哪儿？"},
+ 2:{maid:"豆豉姜？遣册上记着收在竹笥里。木楬签牌在管家手里，他知道竹笥搁在哪儿，你去问他。"},
+ 3:{butler:"记着呢——那只竹笥搁在漆器陈列的架子后头，云纹漆鼎边上。你去鼎那儿看看，准在。"},
+ 4:{butler:"去漆器陈列，云纹漆鼎边上，竹笥就在那儿。"},
+ 5:{chef:"你把豆豉姜找来了？！好，好，藕片汤这下齐了。今晚这席，你是头功。"}};
+function seedAdvance(stage){var n=ns();if(n.seed.stage>=stage)return;
+ n.seed.stage=stage;save();
+ if(stage===1){gossip("chef","藕片汤缺一味豆豉姜，厨师正着急",3);
+  toastNpc("宅院里传开一件事：藕片汤缺一味豆豉姜");}
+ if(stage===6){memAll("帮着找回了豆豉姜，藕片汤齐了",5,"seed-done");
+  aff("chef",3);aff("butler",1);aff("maid",1);
+  var st=ST_();if(st&&st.titles&&!st.titles["传话人"]){st.titles["传话人"]=true;
+   toastNpc("支线完成「一味豆豉姜」· 获得称号【传话人】");}
+  if(window.__STORY&&__STORY.checkQuest)__STORY.checkQuest();save();}}
+/* ---------- 日程走动 ---------- */
+var walk={}; /* id -> {path:[],spotKey:""} */
+function propOf(id){for(var i=0;i<PROPS.length;i++)if(PROPS[i].id===id)return PROPS[i];return null;}
+function curSpot(id){var st=ST_();
+ if(st&&st.act>=4)return GATHER[id];
+ if(id==="butler"&&st&&!st.metButler)return SCHED.butler[0]; /* 没接差事前管家守庭院 */
+ return SCHED[id][ns().clock.shi%6];}
+function setWalkTarget(id){var p=propOf(id),spot=curSpot(id);if(!p)return;
+ var key=spot[0]+","+spot[1];
+ if(walk[id]&&walk[id].spotKey===key)return;
+ var path=(window.findPathTo)?findPathTo(spot[0],spot[1],24):null;
+ /* findPathTo 以玩家为起点，这里只借其可达性校验；NPC 路径单独算 */
+ walk[id]={path:npcPath(p.x,p.y,spot[0],spot[1]),spotKey:key,spot:spot};}
+function npcPath(sx,sy,tx,ty){ /* 与玩家同规则的格子 A*（40px） */
+ var T=40;function snap(v){return Math.round(v/T)*T;}
+ sx=snap(sx);sy=snap(sy);
+ var goals={};
+ for(var gx=80;gx<=1720;gx+=T)for(var gy=80;gy<=1080;gy+=T)
+  if(!blocked(gx,gy)&&Math.hypot(gx-tx,gy-ty)<=30)goals[gx+","+gy]=1;
+ if(!Object.keys(goals).length)return [{x:tx,y:ty}];
+ if(goals[sx+","+sy])return [{x:tx,y:ty}];
+ var open=[{x:sx,y:sy,g:0,f:Math.hypot(sx-tx,sy-ty),p:null}],seen={};
+ seen[sx+","+sy]=open[0];var guard=0;
+ while(open.length&&guard++<6000){
+  var bi=0;for(var i=1;i<open.length;i++)if(open[i].f<open[bi].f)bi=i;
+  var cur=open.splice(bi,1)[0];
+  if(goals[cur.x+","+cur.y]){var path=[],n2=cur;
+   while(n2&&!(n2.x===sx&&n2.y===sy)){path.unshift({x:n2.x,y:n2.y});n2=n2.p;}
+   path.push({x:tx,y:ty});return path;}
+  var dirs=[[T,0],[-T,0],[0,T],[0,-T]];
+  for(var d=0;d<4;d++){var nx=cur.x+dirs[d][0],ny=cur.y+dirs[d][1];
+   if(nx<80||nx>1720||ny<80||ny>1080||blocked(nx,ny))continue;
+   var key=nx+","+ny,ng=cur.g+T;
+   if(seen[key]&&seen[key].g<=ng)continue;
+   var node={x:nx,y:ny,g:ng,f:ng+Math.hypot(nx-tx,ny-ty),p:cur};
+   seen[key]=node;open.push(node);}}
+ return [{x:tx,y:ty}];}
+function busy(){return !!(S.dlg||S.panel||window.B&&B||
+ document.getElementById("enc").classList.contains("show"));}
+function tickWalk(dt){["butler","chef","maid"].forEach(function(id){
+ var p=propOf(id);if(!p||!p.el)return;
+ setWalkTarget(id);
+ var w=walk[id];
+ var nearPlayer=Math.hypot(S.x-p.x,S.y-p.y)<180;
+ if(busy()||nearPlayer||S.pending===p||!w||!w.path.length){
+  p.el.classList.remove("npcWalk");return;}
+ var tgt=w.path[0],dx=tgt.x-p.x,dy=tgt.y-p.y,dist=Math.hypot(dx,dy);
+ var step=95*dt;
+ if(dist<=step){p.x=tgt.x;p.y=tgt.y;w.path.shift();}
+ else{p.x+=dx/dist*step;p.y+=dy/dist*step;}
+ p.el.style.left=p.x+"px";p.el.style.top=p.y+"px";
+ p.el.classList.add("npcWalk");
+ var svg=p.el.querySelector(".art svg");
+ if(svg&&Math.abs(dx)>2)svg.style.transform=dx<0?"scaleX(-1)":"";});}
+/* ---------- 时辰时钟 ---------- */
+var shiChip=document.createElement("span");shiChip.id="shiChip";
+shiChip.style.cssText="background:rgba(0,0,0,.35);color:#ffe9b8;border:1.5px solid var(--gold);padding:3px 10px;font-size:12.5px;white-space:nowrap";
+(function(){var hud=document.getElementById("hud"),zn=document.getElementById("zoneName");
+ if(hud&&zn&&zn.nextSibling)hud.insertBefore(shiChip,zn.nextSibling);else if(hud)hud.appendChild(shiChip);})();
+function shiLabel(){var n=ns();shiChip.textContent="🕐 "+SHI[n.clock.shi%6];
+ shiChip.title=["butler","chef","maid"].map(function(id){
+  return NPC_NAME[id]+"："+curSpot(id)[3];}).join("\n");}
+function setShi(i){var n=ns();n.clock.shi=((i%6)+6)%6;n.clock.left=SHI_SEC;
+ deliverGossip();shiLabel();save();}
+setInterval(function(){var n=ns();
+ if(!busy()){n.clock.left-=0.05;
+  if(n.clock.left<=0){setShi(n.clock.shi+1);
+   toastNpc(SHI[n.clock.shi%6]+"了，宅院里的人换了去处");}}
+ tickWalk(0.05);
+},50);
+/* ---------- 对话包装：反思/记忆/日程/种子 开场白 + 解锁选项 ---------- */
+var lastNpc=null;
+var REFLECT={
+ butler:{1:"我琢磨了琢磨，你这人说话中听。往后宅院的事，我多跟你说说。",
+         2:"守了两千年宴席，你是头一个让我想多聊两句的客人。狸猫的旧事，也能讲给你听了。"},
+ chef:{1:"我看出来了，你是真懂吃的人。灶房的火，往后烧得更旺些。",
+       2:"能把食材哄上桌的人不多。我的拿手菜，今天破例教你一手。"},
+ maid:{1:"和你说话很安心。席面的事，我愿意多告诉你一些。",
+       2:"夫人若在，也会喜欢你这样的客人。她的喜好，我悄悄说给你听。"}};
+var UNLOCK={
+ butler:["问狸猫的旧事","狸猫管家","盘上百余只狸猫，我是画得最圆的那只。防鼠两千年，今晚头一回下桌迎客——因为你来了。"],
+ chef:["讨教拿手菜","灶房厨师","串烤鲫鱼：鱼要鲜，火要旺，豆豉姜提味。遣册写得简单，做起来全是功夫。"],
+ maid:["问夫人的喜好","侍女","夫人爱藕片汤，爱串烤鲫鱼，更爱客人吃得香。君幸食三个字，就是她的心意。"]};
+var _npcDialogTown=npcDialog;
+npcDialog=function(id){
+ lastNpc=id;var n=ns(),st=ST_(),name=NPC_NAME[id]||id,lines=[];
+ /* 种子触发：备膳后第一次找厨师 */
+ if(id==="chef"&&n.seed.stage===0&&st&&st.act>=1)seedAdvance(1);
+ /* 态度反思（阈值跨越后的第一句话） */
+ if(n.reflect[id]){lines.push([name,REFLECT[id][n.reflect[id]]]);delete n.reflect[id];}
+ /* 记忆开场白 */
+ recall(id).forEach(function(m){lines.push([name,recallLine(id,m)]);});
+ /* 日程活动：不在老地方，或本时辰头一回聊 */
+ var spot=curSpot(id);
+ if(spot[2]!==NPC_HOME[id]||n.lastActShi[id]!==n.clock.shi){
+  lines.push([name,"（"+SHI[n.clock.shi%6]+"，"+spot[3]+"。）"]);}
+ n.lastActShi[id]=n.clock.shi;
+ /* 种子传话链台词 */
+ var sl=SEED_LINE[n.seed.stage];
+ if(sl&&sl[id])lines.push([name,sl[id]]);
+ var bak=DIALOGS[id];DIALOGS[id]=lines.concat(bak);
+ try{_npcDialogTown(id);}finally{DIALOGS[id]=bak;}
+ /* 解锁/种子选项追加到追问列表 */
+ if(window.pendingChoices===undefined||pendingChoices===null)pendingChoices=[];
+ function addChoice(label,who,txt){var exists=pendingChoices.some(function(c){return c[0]===label;});
+  if(!exists)pendingChoices.push([label,[[who,txt]]]);}
+ if(tier(id)>=2&&UNLOCK[id])addChoice(UNLOCK[id][0],UNLOCK[id][1],UNLOCK[id][2]);
+ var stage=n.seed.stage;
+ if(id==="chef"&&stage===1)addChoice("问缺什么姜","灶房厨师",
+  "藕片汤的魂是豆豉姜，咸辛提鲜。遣册调味里记着，竹笥里却找不着——侍女记性好，去问问她。");
+ if(id==="maid"&&stage===2)addChoice("问豆豉姜在哪","侍女",
+  "我记得遣册上写着豆豉姜收在竹笥里。木楬签牌归管家管，他准知道竹笥搁在哪儿。");
+ if(id==="butler"&&stage===3)addChoice("问竹笥在哪","狸猫管家",
+  "那只竹笥搁在漆器陈列的架子后头，就在云纹漆鼎边上。你去鼎那儿翻翻，豆豉姜准在。");
+ if(id==="chef"&&stage===5)addChoice("送上豆豉姜","灶房厨师",
+  "就是这个味儿！豆豉姜下锅，藕片汤齐了。今晚开宴，你坐上席——君幸食！");
+ /* 交谈记忆与好感（每时辰每人只涨一次） */
+ mem(id,"来找我说话",1,"talk-"+id);
+ var tk=id+"@"+n.clock.shi;
+ if(!n.talkedShi[tk]){n.talkedShi[tk]=1;aff(id,1);}
+ save();};
+/* 选项点击：话题记忆 + 种子推进 */
+var TOPIC={
+ "问家宴":["butler","问过家宴的来历",3],"问狸猫":["butler","问过狸猫的来历",3],
+ "问宅院":["butler","问过宅院的格局",2],"问技法":["chef","问过炙羹濯脍的技法",3],
+ "问食材":["chef","问过遣册食材",3],"玩躲刀":["chef","提过要练躲刀",2],
+ "问礼数":["maid","问过沃盥分餐的礼数",3],"问辛追夫人":["maid","问过辛追夫人",4],
+ "问影像":["maid","问过影像帷幕",2],
+ "问狸猫的旧事":["butler","听我讲了狸猫的旧事",4],
+ "讨教拿手菜":["chef","跟我讨教了拿手菜",4],
+ "问夫人的喜好":["maid","问过夫人的喜好",4]};
+document.addEventListener("click",function(ev){
+ var t=ev.target;if(!t||!t.textContent)return;
+ var label=t.textContent.replace("♥","").trim();
+ if(t.closest&&t.closest("#dlgChoices")){
+  if(TOPIC[label]){var tp=TOPIC[label];
+   if(mem(tp[0],tp[1],tp[2],"topic-"+label))aff(tp[0],1);
+   if(tp[2]>=4)gossip(tp[0],"你"+tp[1],3);}
+  if(label==="问缺什么姜")seedAdvance(2);
+  if(label==="问豆豉姜在哪")seedAdvance(3);
+  if(label==="问竹笥在哪")seedAdvance(4);
+  if(label==="送上豆豉姜")seedAdvance(6);
+ }
+ if(t.closest&&t.closest("#encCmds")&&window.encCur&&encCur){
+  var en=encCur.name;
+  if(label==="夸奖"){mem("chef","夸了"+en,3,"praise-"+en);aff("chef",1);
+   gossip("chef","你夸了"+en+"，它开心得冒热气",3);}
+  else if(label==="抢夺"){memAll("抢夺了"+en,5,"grab-"+en);
+   aff("chef",-2);aff("butler",-1);aff("maid",-1);}
+  else if(label==="说它难吃"||label==="质疑夫人手艺"){
+   memAll("说"+en+"难吃",4,"mock-"+en);aff("chef",-1);aff("maid",-1);}
+  else if(label==="道歉"){mem("chef","认真道了歉",3,"sorry");aff("chef",1);aff("maid",1);}
+ }
+},true);
+/* 面板/任务记忆 */
+var _openPanelTown=openPanel;
+openPanel=function(kind){_openPanelTown(kind);
+ if(kind==="vessel"){mem("maid","去漆器陈列看了器具",2,"panel-vessel");aff("maid",1);}
+ else if(kind==="food"){mem("maid","翻了 65 项食材图鉴",2,"panel-food");}
+ else if(kind==="history"){mem("butler","读了遣册历史",3,"panel-history");aff("butler",1);
+  gossip("butler","你读了遣册，722 支竹简都看进去了",3);}
+ else if(kind==="game"){mem("chef","来灶房玩了食材冲锋",2,"panel-game");}
+ else if(kind==="videos"){mem("maid","看了影像帷幕",2,"panel-videos");}};
+/* 物件交谈：种子取姜 + 夫人像记忆 */
+var _openEncTown=openEnc;
+openEnc=function(id){_openEncTown(id);var n=ns();
+ if(n.seed.stage===4&&(id==="ding"||id==="plate")){
+  seedAdvance(5);memAll("在漆器陈列找到了豆豉姜",4,"seed-found");
+  gossip("butler","你在漆器陈列找到了豆豉姜",4);
+  var bub=document.getElementById("encBubble");
+  if(bub)bub.textContent="竹笥里——豆豉姜在这儿！快给厨师送去。";
+  toastNpc("找到豆豉姜！回灶房送给厨师");}
+ if(id==="portrait")mem("maid","去见了辛追夫人像",3,"portrait");};
+/* 战斗结果记忆 */
+var _btEndTown=btEnd;
+btEnd=function(kind,dmg){var e=(window.B&&B)?B.e:null;_btEndTown(kind,dmg);
+ if(!e)return;
+ if(kind==="spare"){memAll("饶恕了"+e.name+"，好好说话收了场",4,"bt-spare-"+e.name);
+  aff("chef",1);aff("maid",1);}
+ else if(kind==="win"){memAll("把"+e.name+"打服了",5,"bt-win-"+e.name);
+  aff("chef",-1);aff("butler",-1);}
+ else if(kind==="flee"){mem("chef","跟"+e.name+"打到一半跑了",2,"bt-flee-"+e.name);}};
+/* 隐藏小物件/存档灯记忆 */
+document.querySelectorAll(".egg").forEach(function(b){
+ b.addEventListener("click",function(){
+  if(mem("butler","找到了一件隐藏小物件",3,"egg"))aff("butler",1);});});
+ns();shiLabel();
+window.__NPC={get state(){return ns();},PROFILE:PROFILE,SCHED:SCHED,SHI:SHI,
+ mem:mem,aff:aff,tier:tier,recall:recall,setShi:setShi,curSpot:curSpot,
+ gossip:gossip,seedAdvance:seedAdvance,propOf:propOf,
+ get lastNpc(){return lastNpc;}};
 })();
 
 /* 开场对话：须在交谈系统全部定义后启动 */
